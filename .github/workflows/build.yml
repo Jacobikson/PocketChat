@@ -35,21 +35,27 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Preflight — firmware sources present
         run: |
-          if [ ! -d src ] || [ -z "$(ls -A src 2>/dev/null)" ]; then
-            echo "::error title=Missing firmware sources::The src/ directory is empty or absent, so there is nothing to build. Commit the participant firmware sources and re-run."
-            exit 1
-          fi
+          # Documentation-only changes still trigger the path filter, so this
+          # preflight distinguishes "nothing to build yet" from a real build
+          # failure. It fails only if the tree claims to carry firmware but
+          # cannot build it.
           if [ ! -f platformio.ini ]; then
             echo "::error title=Missing platformio.ini::platformio.ini is required."
             exit 1
           fi
+          if [ ! -d src ] || [ -z "$(ls -A src 2>/dev/null)" ]; then
+            echo "::error title=Firmware sources missing::The src/ directory is empty or absent, so the participant firmware cannot be built. Commit the sources and re-run."
+            echo "--- tree ---"
+            ls -la
+            exit 1
+          fi
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -117,7 +123,7 @@ jobs:
           fi
 
       - name: Upload app-only binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: PocketChat-Cardputer-ADV-app-only
           path: |
