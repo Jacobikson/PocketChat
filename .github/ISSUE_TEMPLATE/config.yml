@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/Jacobikson/PocketChat/security/policy
+    about: Report vulnerabilities privately. Do not open a public issue for exploit details, credentials, or packet captures.
+  - name: Build and install questions
+    url: https://github.com/Jacobikson/PocketChat/blob/main/docs/INSTRUKCJA-PL.md
+    about: Usage, installation, and troubleshooting steps, including the Polish instructions.

@@ -1,0 +1,111 @@
+# Publishing PocketChat (M5Burner and M5Launcher)
+
+This guide covers publishing the **participant application** for M5Stack Cardputer-Adv. It describes the artifacts a release needs and how they are produced. It does not describe any other build.
+
+## The app-only rule
+
+M5Launcher and M5Burner install an **application image**, not a full-flash image.
+
+- Use the **app-only** binary: PlatformIO writes it to `.pio/build/cardputer-adv/firmware.bin`.
+- Never publish a merged/full-flash image (`*merged*.bin`, `*full*.bin`, or anything produced by `esptool.py merge_bin`) as the application. A merged image contains the bootloader and partition table for a specific flash layout; installing it as an app overwrites regions the launcher manages and can leave the device unbootable until it is re-flashed from a computer.
+
+If a `.bin` was produced by `merge_bin`, it is not a release artifact for this project.
+
+## Release artifacts
+
+A release contains exactly:
+
+| File | Purpose |
+| --- | --- |
+| `PocketChat-Cardputer-ADV.bin` | Participant app-only image (source: `.pio/build/cardputer-adv/firmware.bin`) |
+| `SHA256SUMS.txt` | Checksum of the image |
+| Cover / icon image | Store listing artwork for M5Burner |
+
+Repository copy: place the same `.bin` and `SHA256SUMS.txt` in `release/` so the source tree and the release tag always agree.
+
+## Producing a release
+
+1. Build from a clean tree:
+
+   ```sh
+   pio run -e cardputer-adv -t clean
+   pio run -e cardputer-adv
+   ```
+
+2. Copy and checksum the app-only image:
+
+   ```sh
+   cp .pio/build/cardputer-adv/firmware.bin release/PocketChat-Cardputer-ADV.bin
+   pio pkg exec --package "platformio/tool-esptoolpy" -- \
+     esptool.py --chip esp32s3 image_info release/PocketChat-Cardputer-ADV.bin
+   ( cd release && sha256sum PocketChat-Cardputer-ADV.bin > SHA256SUMS.txt )
+   ```
+
+   `image_info` must report `ESP32-S3` with a valid checksum. A file that fails this check is not publishable.
+
+3. Record the size and SHA-256 in `CHANGELOG.md` under the version heading.
+
+4. Commit the refreshed artifacts, tag, and publish:
+
+   ```sh
+   git commit -am "Release PocketChat participant firmware <version>"
+   git tag -a v<version> -m "PocketChat participant <version>"
+   git push origin main --tags
+   gh release create v<version> \
+     release/PocketChat-Cardputer-ADV.bin \
+     release/SHA256SUMS.txt \
+     --title "PocketChat <version>" --notes-file <(sed -n '/^## <version>/,/^## /p' CHANGELOG.md)
+   ```
+
+5. Attach the cover image to the release as well.
+
+Do not publish a release while physical Cardputer-Adv tests are still outstanding. Note the tested hardware and date in the release notes.
+
+## M5Launcher
+
+M5Launcher installs apps from the SD card:
+
+1. Insert a FAT32 microSD card.
+2. Copy `PocketChat-Cardputer-ADV.bin` to the apps directory used by M5Launcher on the SD card.
+3. In M5Launcher, refresh the app list and start PocketChat.
+4. Re-enter the app after installing to confirm it starts from a cold boot.
+
+Users can also install the same app-only image over USB with the launcher's file-transfer/serial option. Both paths need the app-only image.
+
+## M5Burner
+
+M5Burner distributes catalog firmware. Repository-side preparation for a submission:
+
+- the app-only `.bin` from the release,
+- a square cover/icon image,
+- a short description of the participant app (see `README.md`),
+- version string matching the tag and `CHANGELOG.md`,
+- release notes listing what changed.
+
+Submit through M5Stack's current official M5Burner catalog process; the catalog requirements and submission route change over time, so follow their published instructions rather than a copy kept here. Keep the listing text limited to the participant application.
+
+## Verifying a download
+
+Users should verify before flashing:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Windows PowerShell:
+
+```powershell
+(Get-FileHash PocketChat-Cardputer-ADV.bin -Algorithm SHA256).Hash
+```
+
+Compare against `SHA256SUMS.txt`. A mismatch means the download is corrupt or was replaced; do not flash it.
+
+## Checklist
+
+- [ ] Clean build of `cardputer-adv` succeeded
+- [ ] Artifact came from `.pio/build/cardputer-adv/firmware.bin` (app-only, not merged)
+- [ ] `esptool.py image_info` validates as ESP32-S3
+- [ ] `SHA256SUMS.txt` regenerated and committed
+- [ ] Size and SHA-256 recorded in `CHANGELOG.md`
+- [ ] Physical tests completed and noted
+- [ ] Tag, release, cover image, and repository `release/` directory all match
