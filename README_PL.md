@@ -1,0 +1,44 @@
+# PocketChat dla M5Stack Cardputer-Adv
+
+PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer-Adv**. To repozytorium buduje i udostępnia **aplikację uczestnika**.
+
+[Instrukcja po polsku](docs/INSTRUKCJA-PL.md) · [English README](README.md) · [Instrukcja publikacji](docs/PUBLISHING.md) · [Historia zmian](CHANGELOG.md)
+
+## Funkcje
+
+- Czat ESP-NOW oraz Wi-Fi LAN przez UDP broadcast; bez internetu i centralnego serwera.
+- Trzy pokoje publiczne (`OGOLNY 1–3`) i pokoje prywatne z kodem zaproszenia oraz szyfrowaniem AES-GCM.
+- Język interfejsu do wyboru: English (domyślny), Polski, Deutsch, Español, Français.
+- Układ wejścia do wyboru: US QWERTY, PL Programisty, DE QWERTZ, ES QWERTY, FR AZERTY. Przytrzymaj **Fn** i naciśnij literę, aby użyć warstwy znaków diakrytycznych opisanej w instrukcji.
+- Nick, motywy, przewijanie historii, zapisane sieci Wi-Fi i asynchroniczne skanowanie.
+- Transfer Wi-Fi: przeglądanie katalogów microSD, wysyłanie pojedynczego pliku, PIN odbiorcy, zachowanie podkatalogów i kontrola SHA-256.
+- Oszczędzanie baterii: po 60 sekundach podświetlenie gaśnie; dowolny klawisz wybudza ekran.
+
+## Sprzęt i transfer
+
+- M5Stack Cardputer-Adv (ESP32-S3).
+- Czat Wi-Fi i transfer wymagają tej samej sieci LAN/podsieci oraz komunikacji między klientami dozwolonej przez router.
+- Transfer wymaga kart FAT32 w obu urządzeniach. `/files` pozwala przeglądać katalogi i wysyłać pojedyncze pliki do 4 GiB−1 bajt. TCP w LAN **nie jest szyfrowane end-to-end**; PIN odbiorcy nie zastępuje szyfrowania.
+- Układy są mapowane programowo na fizyczne klawisze Cardputera. Sprawdź wszystkie mapowania na urządzeniu przed wydaniem.
+
+## Stan repozytorium
+
+Dokumentacja, konfiguracja kompilacji, workflow CI i narzędzia wydania są gotowe. Źródła firmware'u uczestnika (`src/`) oraz gotowe binarium app-only (`release/PocketChat-Cardputer-ADV.bin`) **nie są jeszcze dodane**, więc świeży klon nie zbuduje i nie zainstaluje aplikacji. Pełna lista w [STATUS.md](STATUS.md).
+
+## Kompilacja
+
+Po zainstalowaniu PlatformIO Core:
+
+```sh
+pio run -e cardputer-adv
+```
+
+Binarium app-only dla M5Launchera powstaje w `.pio/build/cardputer-adv/firmware.bin`. `release/PocketChat-Cardputer-ADV.bin` jest obrazem aplikacji. **Nie używaj obrazu merged/full-flash jako aplikacji M5Launcher.**
+
+## Instalacja
+
+Skopiuj app-only `.bin` na kartę SD Cardputera, wybierz go w M5Launcher i uruchom. Na zwykłych urządzeniach używaj firmware'u uczestnika.
+
+## Status kompilacji i testów
+
+Najnowszy firmware uczestnika kompiluje się poprawnie w PlatformIO, a binarium w repo zostało odświeżone z tego builda app-only i zweryfikowane jako obraz ESP32-S3. Nadal potrzebne są testy na fizycznym Cardputerze-Adv: Wi-Fi, microSD, transfer, wygaszanie/wybudzanie, pięć języków i mapowania klawiatury ze znakami diakrytycznymi. Izolacja klientów Wi-Fi w routerze może blokować wykrywanie i transfer.

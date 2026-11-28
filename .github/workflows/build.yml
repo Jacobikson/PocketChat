@@ -1,0 +1,127 @@
+name: Build participant firmware
+
+# The build job needs the firmware sources. It is triggered by changes to them
+# rather than by every commit, so documentation-only changes stay green.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "include/**"
+      - "lib/**"
+      - "platformio.ini"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "include/**"
+      - "lib/**"
+      - "platformio.ini"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cardputer-adv:
+    name: cardputer-adv (app-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Preflight — firmware sources present
+        run: |
+          if [ ! -d src ] || [ -z "$(ls -A src 2>/dev/null)" ]; then
+            echo "::error title=Missing firmware sources::The src/ directory is empty or absent, so there is nothing to build. Commit the participant firmware sources and re-run."
+            exit 1
+          fi
+          if [ ! -f platformio.ini ]; then
+            echo "::error title=Missing platformio.ini::platformio.ini is required."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio
+
+      - name: Build the participant target
+        run: pio run -e cardputer-adv
+
+      - name: Validate the app-only image
+        run: |
+          set -eu
+          BIN=.pio/build/cardputer-adv/firmware.bin
+          APP=release/PocketChat-Cardputer-ADV.bin
+          if [ ! -f "$BIN" ]; then
+            echo "::error title=Build produced no image::Expected $BIN after a successful build."
+            exit 1
+          fi
+
+          SIZE=$(stat -c %s "$BIN")
+          echo "Built image: $BIN ($SIZE bytes)"
+
+          # Highest sane size for this participant app. A merged/full-flash image
+          # for an 8 MB flash layout is far larger than the app partition actually used.
+          if [ "$SIZE" -gt 2097152 ]; then
+            echo "::error title=Image looks like a full-flash image::$BIN is $SIZE bytes. Publish only the app-only image."
+            exit 1
+          fi
+
+          # ESP32 app images start with magic byte 0xE9; a merged flash image starts
+          # with the bootloader at 0x0 and must never be offered as a launcher app.
+          MAGIC=$(od -An -tx1 -N1 "$BIN" | tr -d ' \n')
+          if [ "$MAGIC" != "e9" ]; then
+            echo "::error title=Not an ESP32 application image::First byte is 0x$MAGIC, expected 0xe9."
+            exit 1
+          fi
+
+          pio pkg install --platform "espressif32@6.7.0" >/dev/null 2>&1 || true
+          python -m esptool --chip esp32s3 image_info "$BIN" | tee image_info.txt
+          grep -q "ESP32-S3" image_info.txt || { echo "::error title=Unexpected chip target::Image is not an ESP32-S3 image."; exit 1; }
+          grep -qi "valid" image_info.txt || { echo "::error title=Checksum failure::ESP32-S3 image checksum is not valid."; exit 1; }
+
+          sha256sum "$BIN"
+          mkdir -p ci-out
+          cp "$BIN" ci-out/PocketChat-Cardputer-ADV.bin
+          ( cd ci-out && sha256sum PocketChat-Cardputer-ADV.bin > SHA256SUMS.txt )
+          if [ -f "$APP" ]; then
+            echo "--- checked-in release artifact ---"
+            sha256sum "$APP"
+            cmp -s "$BIN" "$APP" || echo "::warning title=release/ artifact differs::release/PocketChat-Cardputer-ADV.bin does not match this build. Refresh it before tagging a release."
+          else
+            echo "::warning title=No release artifact::release/PocketChat-Cardputer-ADV.bin is missing from the repository."
+          fi
+
+      - name: Upload app-only binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketChat-Cardputer-ADV-app-only
+          path: |
+            ci-out/PocketChat-Cardputer-ADV.bin
+            ci-out/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30

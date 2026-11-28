@@ -1,0 +1,52 @@
+name: Feature request
+description: Suggest a capability or improvement for the PocketChat participant app.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the use case first. PocketChat is a peer-to-peer app for Cardputer-Adv devices, so proposals that require a central server or internet access are out of scope.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The situation where the app falls short today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What the app should do. Mention which screen or mode it touches.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Chat rooms
+        - Private rooms and encryption
+        - Languages and input layouts
+        - Wi-Fi / ESP-NOW connectivity
+        - File transfer
+        - Display, power, and usability
+        - Documentation
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints acknowledged
+      options:
+        - label: This can work without internet access or a central server.
+          required: true
+        - label: This can run on an ESP32-S3 with the Cardputer-Adv display and keyboard.
+          required: true

@@ -1,0 +1,81 @@
+name: Bug report
+description: Something in the PocketChat participant app does not work as documented.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please redact Wi-Fi passwords, invite codes, nicknames of other people, and personal file names before posting.
+  - type: input
+    id: version
+    attributes:
+      label: PocketChat version
+      description: From the release tag or the app's settings screen.
+      placeholder: "2.4.0"
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      description: Cardputer model and firmware/launcher used.
+      placeholder: "M5Stack Cardputer-Adv, M5Launcher 1.x"
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Connection mode
+      options:
+        - ESP-NOW
+        - Wi-Fi LAN
+        - Not applicable
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Interface language and input layout
+      options:
+        - English / US QWERTY
+        - Polski / PL Programmer
+        - Deutsch / DE QWERTZ
+        - Español / ES QWERTY
+        - Français / FR AZERTY
+        - Other or not applicable
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open room OGOLNY 1
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happened instead. Include on-screen messages if any.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I am using the app-only binary from a release, not a merged/full-flash image.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true
+        - label: I removed passwords, invite codes, and personal data from this report.
+          required: true
