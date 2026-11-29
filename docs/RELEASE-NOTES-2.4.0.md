@@ -4,8 +4,10 @@ Samodzielny czat peer-to-peer dla M5Stack Cardputer-Adv. Bez internetu, bez serw
 
 ## Instalacja
 
-1. Wybierz plik `PocketChat-Cardputer-ADV.bin` z sekcji **Assets** poniżej.
-2. Sprawdź sumę kontrolną pliku `SHA256SUMS.txt` z tego samego wydania (instrukcja niżej).
+1. Pobierz plik `PocketChat-Cardputer-ADV.bin` z sekcji **Assets** poniżej.
+2. Pobierz `SHA256SUMS.txt` i sprawdź sumę kontrolną (instrukcja niżej).
+
+Pliki są też w repozytorium w katalogu [`release/`](https://github.com/Jacobikson/PocketChat/tree/main/release), gdyby załączniki wydania były niedostępne dla Twojej sieci. Zawartość jest identyczna — binarka w `release/` to dokładnie ten sam build, który trafia do wydania.
 3. Skopiuj plik na kartę microSD (FAT32) do katalogu aplikacji M5Launchera (zwykle `/apps`; jeśli go nie ma, utwórz).
 4. W M5Launcherze odśwież listę aplikacji i uruchom PocketChat.
 
