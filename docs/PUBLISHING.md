@@ -36,12 +36,11 @@ Repository copy: place the same `.bin` and `SHA256SUMS.txt` in `release/` so the
 
    ```sh
    cp .pio/build/cardputer-adv/firmware.bin release/PocketChat-Cardputer-ADV.bin
-   pio pkg exec --package "platformio/tool-esptoolpy" -- \
-     esptool.py --chip esp32s3 image_info release/PocketChat-Cardputer-ADV.bin
+   scripts/verify-release.sh
    ( cd release && sha256sum PocketChat-Cardputer-ADV.bin > SHA256SUMS.txt )
    ```
 
-   `image_info` must report `ESP32-S3` with a valid checksum. A file that fails this check is not publishable.
+   The script must report `ESP32-S3`, a valid checksum, and a valid validation hash. A file that fails any of these checks is not publishable. It runs `python -m esptool`, so install it first with `pip install esptool`; PlatformIO's bundled copy is not importable as a module.
 
 3. Record the size and SHA-256 in `CHANGELOG.md` under the version heading.
 
@@ -84,6 +83,12 @@ M5Burner distributes catalog firmware. Repository-side preparation for a submiss
 
 Submit through M5Stack's current official M5Burner catalog process; the catalog requirements and submission route change over time, so follow their published instructions rather than a copy kept here. Keep the listing text limited to the participant application.
 
+## Reproducibility
+
+The app image embeds build time, toolchain identity, and ELF metadata, so rebuilding the same sources on a different machine produces a different SHA-256. Do not treat a hash mismatch against an older build as a defect, and do not gate a release on byte-identical output.
+
+A release is verified by image validity instead: `scripts/verify-release.sh` and CI both check the chip target, checksum, and validation hash. The checksum file exists so users can confirm their download arrived intact, not to prove the build is byte-reproducible.
+
 ## Verifying a download
 
 Users should verify before flashing:
@@ -104,7 +109,7 @@ Compare against `SHA256SUMS.txt`. A mismatch means the download is corrupt or wa
 
 - [ ] Clean build of `cardputer-adv` succeeded
 - [ ] Artifact came from `.pio/build/cardputer-adv/firmware.bin` (app-only, not merged)
-- [ ] `esptool.py image_info` validates as ESP32-S3
+- [ ] `scripts/verify-release.sh` reports ESP32-S3 with valid checksum and validation hash
 - [ ] `SHA256SUMS.txt` regenerated and committed
 - [ ] Size and SHA-256 recorded in `CHANGELOG.md`
 - [ ] Physical tests completed and noted
