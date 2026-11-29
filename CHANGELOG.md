@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — participant build contains no key-escrow path
+
+- Moved `ecdhToAdmin()` and `sendAdminKeyEnvelope()` behind `#if POCKETCHAT_ADMIN` and gave the latter an inert participant stub, so a participant device can no longer wrap a private-room key for a moderator. Key verification of signed notices is unchanged.
+- Added a CI guard that fails if key-wrapping symbols reappear in the participant preprocessor output.
+- Documented the exact participant-build scope in `STATUS.md` and `SECURITY.md`.
+
 ## Unreleased — repository complete
 
 - Participant firmware sources added: `src/main.cpp`, `src/i18n.h`, `src/moderator_public_key.h`.
