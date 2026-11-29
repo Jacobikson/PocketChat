@@ -76,6 +76,9 @@ jobs:
           # vendored copy under ~/.platformio, which is not importable as -m esptool.
           pip install --upgrade platformio esptool
 
+      - name: Check participant build boundary
+        run: bash scripts/check-participant-build.sh
+
       - name: Build the participant target
         run: pio run -e cardputer-adv
 

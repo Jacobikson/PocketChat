@@ -32,14 +32,27 @@ CI builds the target from the committed sources and applies the same gate on eve
 
 ## Security model: what the participant build contains
 
-The participant source authenticates signed moderator notices and can wrap a private-room key for a moderator key exchange. That logic is intentionally present in the shared source, but in the participant build it is compiled out:
+`platformio.ini` builds with `-DPOCKETCHAT_ADMIN=0`, and `main.cpp` defaults `POCKETCHAT_ADMIN` to `0`.
 
-- `platformio.ini` builds with `-DPOCKETCHAT_ADMIN=0`, and `main.cpp` defaults `POCKETCHAT_ADMIN` to `0`.
-- Everything that generates signatures, decrypts a wrapped key, or counts as a moderator panel sits behind `#if POCKETCHAT_ADMIN`, so none of it is compiled into this binary. Every such function has an inert fallback.
-- No private key material is in this repository. `src/moderator_public_key.h` holds a public verification point only, and the private scalar it is paired with is referenced exclusively inside the `#if POCKETCHAT_ADMIN` blocks, so the participant build has no reference to it.
-- What does remain in the binary, because it is outside the `#if` guard: verification of signed moderator packets (`verifyAdminData` and the `verify*` wrappers around `POCKETCHAT_ADMIN_PUBLIC_POINT`), and the room-key wrap routine `sendAdminKeyEnvelope()`, which triggers when a verified signed join packet arrives for a private room the device is in.
+**Not compiled into the participant image** (all behind `#if POCKETCHAT_ADMIN`):
 
-Operators publishing this app should be aware of that last point rather than assume the binary is purely a plain participant client. It is not described here as escrow or as a hidden feature — it is visible in `src/main.cpp` and gated on a signature from the matching private key.
+- key-signing routines (`signAdminData` and the `signAdmin*` wrappers)
+- `ecdhToAdmin()`, the ECDH routine that derived a wrap key against the moderator public point
+- `sendAdminKeyEnvelope()`, which encrypted the private-room key to the moderator
+- `decryptAdminKey()`, the moderator-side unwrap
+- the moderator panel and its screens
+
+`sendAdminKeyEnvelope()` keeps an inert participant stub (`return false;`) so the call site stays shared; it cannot produce a packet.
+
+**Compiled into the participant image** (deliberately, outside the guard):
+
+- `src/moderator_public_key.h`, a public verification point only
+- `verifyAdminData()` and the `verifyAdmin*` wrappers, so a participant can check that a moderator notice is authentic
+- signed notice rendering, which shows such notices with a distinct label
+
+No private key material is in this repository. The private scalar paired with the public point is referenced only inside `#if POCKETCHAT_ADMIN` blocks, so the participant build contains no reference to it.
+
+Net effect: the participant build verifies moderator notices but cannot send, sign, or disclose a private-room key.
 
 ## Outstanding
 

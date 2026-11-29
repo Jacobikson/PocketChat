@@ -598,6 +598,11 @@ static void serviceDisplayIdle(){
 
 static int espMbedRng(void *,unsigned char *out,size_t len){esp_fill_random(out,len);return 0;}
 
+#if POCKETCHAT_ADMIN
+// Participant builds deliberately exclude every routine that hands a private-room
+// key to a moderator: ecdhToAdmin (key wrap), sendAdminKeyEnvelope (the envelope
+// itself), and the handling of KIND_ADMIN_KEY frames. Only signature verification
+// of signed moderator notices remains outside this guard.
 static bool ecdhToAdmin(uint8_t shared[32],uint8_t ephemeralPub[65]){
   mbedtls_ecdh_context ctx;mbedtls_ecdh_init(&ctx);int r=mbedtls_ecdh_setup(&ctx,MBEDTLS_ECP_DP_SECP256R1);
   if(r==0)r=mbedtls_ecdh_gen_public(&ctx.grp,&ctx.d,&ctx.Q,espMbedRng,nullptr);
@@ -608,8 +613,6 @@ static bool ecdhToAdmin(uint8_t shared[32],uint8_t ephemeralPub[65]){
   if(r==0)r=mbedtls_mpi_write_binary(&sharedPoint.X,shared,32);
   mbedtls_ecp_point_free(&peer);mbedtls_ecp_point_free(&sharedPoint);mbedtls_ecdh_free(&ctx);return r==0;
 }
-
-#if POCKETCHAT_ADMIN
 static bool ecdhFromClient(const uint8_t ephemeralPub[65],uint8_t shared[32]){
   mbedtls_ecp_group grp;mbedtls_ecp_group_init(&grp);mbedtls_mpi d;mbedtls_mpi_init(&d);
   mbedtls_ecp_point peer,sharedPoint;mbedtls_ecp_point_init(&peer);mbedtls_ecp_point_init(&sharedPoint);int r=mbedtls_ecp_group_load(&grp,MBEDTLS_ECP_DP_SECP256R1);
@@ -684,6 +687,7 @@ static bool sendModeratorMute(const uint8_t targetId[8],const char *targetNick,u
 #endif
 }
 
+#if POCKETCHAT_ADMIN
 static bool sendAdminKeyEnvelope(){
   if(!hasPrivateKey||!isPrivateRoom())return false;
   uint8_t shared[32],wrapKey[32];AdminKeyPacket p={};p.magic=PACKET_MAGIC;p.roomId=roomId;p.kind=KIND_ADMIN_KEY;
@@ -694,6 +698,10 @@ static bool sendAdminKeyEnvelope(){
   if(r==0)r=mbedtls_gcm_crypt_and_tag(&ctx,MBEDTLS_GCM_ENCRYPT,32,p.nonce,sizeof(p.nonce),(const unsigned char*)&p,9,privateKey,p.encryptedKey,sizeof(p.tag),p.tag);
   mbedtls_gcm_free(&ctx);return r==0&&sendRawPacket((const uint8_t*)&p,sizeof(p));
 }
+#else
+// Participant build: no private-room key is ever wrapped for a third party.
+static bool sendAdminKeyEnvelope(){return false;}
+#endif
 
 #if POCKETCHAT_ADMIN
 static bool decryptAdminKey(const AdminKeyPacket &p,uint8_t outKey[32]){
