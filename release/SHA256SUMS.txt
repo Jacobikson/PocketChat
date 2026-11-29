@@ -1,1 +1,1 @@
-254f6d2c76c8b44f93ca59f28ceed4dc3449af49e3cff18e8db65b40edc4b205  release/PocketChat-Cardputer-ADV.bin
+7774257eb6f929be552d962dc705e79f44aea565e87f08a3e29bf7c2a9557fc3  PocketChat-Cardputer-ADV.bin
