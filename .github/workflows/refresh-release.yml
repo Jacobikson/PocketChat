@@ -87,12 +87,20 @@ jobs:
           fi
 
           OLD=$(git rev-parse --short HEAD)
-          git add release/PocketChat-Cardputer-ADV.bin release/SHA256SUMS.txt
-          git commit -m "Refresh app-only release image from ${OLD}
+          SIZE=$(stat -c %s release/PocketChat-Cardputer-ADV.bin)
+          HASH=$(cut -d' ' -f1 release/SHA256SUMS.txt)
 
-Built from ${OLD} by the refresh-release workflow.
-Size: $(stat -c %s release/PocketChat-Cardputer-ADV.bin) bytes
-SHA-256: $(cut -d' ' -f1 release/SHA256SUMS.txt)"
+          # Written to a file so the multi-line body stays inside this block.
+          {
+            printf 'Refresh app-only release image from %s\n\n' "$OLD"
+            printf 'Built from %s by the refresh-release workflow.\n' "$OLD"
+            printf 'Size: %s bytes\n' "$SIZE"
+            printf 'SHA-256: %s\n' "$HASH"
+          } > commit-msg.txt
+
+          git add release/PocketChat-Cardputer-ADV.bin release/SHA256SUMS.txt
+          git commit -F commit-msg.txt
+          rm -f commit-msg.txt
           git push origin HEAD:main
 
           echo "::notice title=Release image refreshed::release/ now matches a build of ${OLD}."
