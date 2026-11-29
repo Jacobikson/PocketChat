@@ -24,7 +24,7 @@ PocketChat is a standalone peer-to-peer chat app for **M5Stack Cardputer-Adv**. 
 
 ## Repository status
 
-Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image (1,096,528 bytes, SHA-256 `b5aee8ae…b226`) that passes ESP32-S3 validation. Rebuild and recommit it after any source change with the **Refresh release artifacts** workflow. Physical hardware testing is still outstanding — see [STATUS.md](STATUS.md).
+Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image (1,096,528 bytes, SHA-256 `b5aee8ae…b226`) that passes ESP32-S3 validation. Rebuild and recommit it after any source change with the **Refresh release artifacts** workflow. Tested on physical hardware: this image was flashed to a Cardputer-Adv and driven through the interface, chat and text entry, including the `w`/`s`/`j`/`k` and orientation fixes. See [STATUS.md](STATUS.md) for the exact scope of what was exercised.
 
 ## Build
 

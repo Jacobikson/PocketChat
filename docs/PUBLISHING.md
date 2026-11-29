@@ -58,7 +58,7 @@ Repository copy: place the same `.bin` and `SHA256SUMS.txt` in `release/` so the
 
 5. Attach the cover image to the release as well.
 
-Do not publish a release while physical Cardputer-Adv tests are still outstanding. Note the tested hardware and date in the release notes.
+Record the tested hardware and date in the release notes. The 2.4.0 image has been exercised on a Cardputer-Adv (interface, chat, text entry, display orientation); see `STATUS.md` for the exact scope before extending the notes.
 
 ## M5Launcher
 

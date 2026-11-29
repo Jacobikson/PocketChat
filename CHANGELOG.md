@@ -1,18 +1,26 @@
 # Changelog
 
-## Unreleased — typing: w/s/j/k are letters again
+## 2.4.0 — participant release
+
+- Verified on physical Cardputer-Adv: landscape display, interface navigation, chat, and text entry including the `w`/`s`/`j`/`k` fix.
+- Includes the display-orientation fix (no redundant rotation), the text-input fix (letters no longer consumed as scrolling; history scrolls on **Fn** + `;` / `.`), and removal of the private-room key-wrap path from the participant build.
+- Image: 1,096,528 bytes, SHA-256 `b5aee8ae…b226`.
+
+### Fixes included, in order they landed
+
+#### Typing: w/s/j/k are letters again
 
 - In chat, `w`, `s`, `j`, `k` were matched by the list-navigation helpers before the text-insert branch, so those four letters were consumed as history scrolling and never typed. They now always reach the input line.
 - History scrolling moved to **Fn + `;`** (up) and **Fn + `.`** (down), the arrow-printed keys. Those characters are left unconverted by the accent layer so the binding holds in every layout.
 - Image rebuilt: 1,096,528 bytes, SHA-256 `b5aee8ae…b226`.
 - M5Cardputer 1.1.1, the pinned version, defines no arrow key codes at all (`KeysState` has no `up`/`down`), which is why the scroll binding uses those two characters instead of real arrow members.
 
-## Unreleased — fix portrait display
+#### Fix portrait display
 
 - Removed a redundant `M5Cardputer.Display.setRotation(1)`. `M5Cardputer.begin()` already applies the landscape rotation, so the second call rotated the UI to portrait and clipped the 240×135 sprite.
 - Image rebuilt by the release-refresh workflow: 1,096,496 bytes, SHA-256 `d0635ab2…3132`.
 
-## Unreleased — participant build contains no key-escrow path
+#### Participant build contains no key-escrow path
 
 - `release/PocketChat-Cardputer-ADV.bin` rebuilt from the fixed sources: 1,096,512 bytes, SHA-256 `7774257e…7fc3` (superseded by the portrait fix below). The previous image (1,097,648 bytes, `254f6d2c…b205`) still contained the key-wrap path and is superseded.
 - Added `.github/workflows/refresh-release.yml`: a manual workflow that rebuilds the image, validates it, and commits it to `release/` so the artifact never drifts from the sources.
@@ -21,7 +29,7 @@
 - Added a CI guard that fails if key-wrapping symbols reappear in the participant preprocessor output.
 - Documented the exact participant-build scope in `STATUS.md` and `SECURITY.md`.
 
-## Unreleased — repository complete
+#### Repository complete
 
 - Participant firmware sources added: `src/main.cpp`, `src/i18n.h`, `src/moderator_public_key.h`.
 - App-only binary added at `release/PocketChat-Cardputer-ADV.bin` — 1,097,648 bytes, SHA-256 `254f6d2c76c8b44f93ca59f28ceed4dc3449af49e3cff18e8db65b40edc4b205`.
@@ -30,7 +38,7 @@
 - Removed the placeholder `release/README.md` now that the real artifact is present.
 - Documented the participant build's moderator-packet verification and room-key wrap in `STATUS.md`.
 
-## Repository scaffolding
+#### Repository scaffolding
 
 - Added CI (`.github/workflows/build.yml`): builds `cardputer-adv`, rejects merged/full-flash images, validates the output as an ESP32-S3 application image with a valid checksum, and uploads the app-only binary.
 - Added `scripts/sync-release.sh` and `scripts/verify-release.sh` for refreshing `release/` from a build and gating merged images out of a release.
@@ -39,7 +47,7 @@
 - Rewrote `GITHUB_SETUP.md` around the current remote, security settings, and CI verification.
 - Documentation only — the participant firmware and its app-only binary are not part of this change.
 
-## 2.4.0 — GitHub participant release
+## Earlier: 2.4.0 GitHub participant release
 
 - Repository and PlatformIO target scoped to the PocketChat participant application.
 - Default English UI with settings for English, Polish, German, Spanish, and French.

@@ -50,7 +50,11 @@ Moderacji, paneli uprzywilejowanych i przekazywania kluczy pokoi prywatnych — 
 
 ## Status testów
 
-Ten obraz przechodzi walidację jako obraz aplikacji ESP32-S3 (poprawny checksum i hash walidacyjny) i jest zbudowany przez CI z tych samych źródeł, które są w repozytorium. **Testy na fizycznym urządzeniu nie zostały jeszcze wykonane** — przed zgłoszeniem problemu sprawdź, czy używasz tego wydania, i opisz sprzęt, tryb połączenia oraz język/układ klawiatury.
+Obraz przechodzi walidację jako obraz aplikacji ESP32-S3 (poprawny checksum i hash walidacyjny) i jest zbudowany przez CI z tych samych źródeł, które są w repozytorium.
+
+Sprawdzone na fizycznym Cardputerze-Adv (2026-11-29): orientacja ekranu i układ interfejsu, czat, wpisywanie tekstu ze wszystkimi literami (w tym `w s j k`), nawigacja po pokojach.
+
+Nieprzetestowane: czat między dwoma urządzeniami (ESP-NOW i Wi-Fi LAN), pokoje prywatne, transfer plików z PIN-em i sumą SHA-256, wszystkie pięć języków i układów klawiatury, warstwa akcentów **Fn**, wygaszanie i wybudzanie ekranu. Jeśli coś z tego nie działa, opisz sprzęt, tryb połączenia oraz język i układ klawiatury w zgłoszeniu.
 
 Pełna dokumentacja, instrukcja obsługi i rozwiązywanie problemów: [docs/INSTRUKCJA-PL.md](https://github.com/Jacobikson/PocketChat/blob/main/docs/INSTRUKCJA-PL.md). Zgłaszanie błędów: [Issues](https://github.com/Jacobikson/PocketChat/issues). Bezpieczeństwo: [SECURITY.md](https://github.com/Jacobikson/PocketChat/blob/main/SECURITY.md) — nie publikuj haseł Wi-Fi, kodów zaproszeń ani danych osobowych.
 
