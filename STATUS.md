@@ -1,8 +1,8 @@
 # Repository status
 
-What this repository contains, and what is still outstanding.
+What this repository contains, what has been tested, and what is still outstanding.
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 ## Done
 
@@ -58,13 +58,31 @@ No private key material is in this repository. The private scalar paired with th
 
 Net effect: the participant build verifies moderator notices but cannot send, sign, or disclose a private-room key.
 
+## Tested on hardware
+
+A Cardputer-Adv was flashed with the current image and exercised by the maintainer on 2026-11-29. Confirmed working:
+
+- Display: landscape orientation, correct layout
+- Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
+- General interface navigation and room use
+
+Not yet exercised, so not claimed:
+
+- Two-device chat over ESP-NOW and over Wi-Fi LAN
+- Private rooms with an invite code
+- microSD file transfer with the receiver PIN and SHA-256 check
+- All five UI languages and all five keyboard layouts end to end
+- The Fn accent layer beyond the basic cases
+- Screen sleep after 60 s and wake on keypress
+
 ## Outstanding
 
-1. **Physical hardware validation** — all five UI languages, keyboard maps and the Fn accent layer, UTF-8 input and backspace, Wi-Fi and ESP-NOW chat, SD file transfer with SHA-256 check, screen sleep/wake.
-2. **Release tag** — no tag exists. Needs the verified app-only `.bin`, `SHA256SUMS.txt`, and a cover image, after hardware testing.
-3. **GitHub-side configuration** — private vulnerability reporting, `main` branch protection requiring the build check, repository description and topics.
-4. **Store publication** — M5Burner catalogue submission has not been made.
+1. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
+2. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
+3. **Publishing the release** — `v2.4.0` is a draft with no attachments and no tag. It needs the `.bin` and `SHA256SUMS.txt` uploaded, then `Publish release` to create the tag.
+4. **GitHub-side configuration** — private vulnerability reporting, `main` branch protection requiring the build check, repository description and topics.
+5. **Store publication** — M5Burner catalogue submission has not been made.
 
 ## Not claimed
 
-Physical tests have not been performed as part of this repository's history, and nothing has been published to M5Burner or M5Launcher catalogues.
+Single-device testing has been done; the two-device features and the full language/keyboard matrix have not. Nothing has been published to the M5Burner or M5Launcher catalogues.

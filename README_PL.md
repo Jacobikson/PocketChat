@@ -41,4 +41,4 @@ Skopiuj app-only `.bin` na kartę SD Cardputera, wybierz go w M5Launcher i uruch
 
 ## Status kompilacji i testów
 
-Najnowszy firmware uczestnika kompiluje się poprawnie w PlatformIO, a binarium w repo zostało odświeżone z tego builda app-only i zweryfikowane jako obraz ESP32-S3. Nadal potrzebne są testy na fizycznym Cardputerze-Adv: Wi-Fi, microSD, transfer, wygaszanie/wybudzanie, pięć języków i mapowania klawiatury ze znakami diakrytycznymi. Izolacja klientów Wi-Fi w routerze może blokować wykrywanie i transfer.
+Firmware uczestnika kompiluje się w PlatformIO, a binarium w repo pochodzi z tego builda app-only i jest zweryfikowane jako obraz ESP32-S3. Obraz został wgrany na fizyczny Cardputer-Adv i sprawdzony w działaniu: interfejs, czat i wpisywanie tekstu, łącznie z poprawkami liter `w`/`s`/`j`/`k` oraz orientacji ekranu. Zakres testów opisuje [STATUS.md](STATUS.md). Izolacja klientów Wi-Fi w routerze może blokować wykrywanie i transfer.
