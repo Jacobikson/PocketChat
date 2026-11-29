@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — typing: w/s/j/k are letters again
+
+- In chat, `w`, `s`, `j`, `k` were matched by the list-navigation helpers before the text-insert branch, so those four letters were consumed as history scrolling and never typed. They now always reach the input line.
+- History scrolling moved to **Fn + `;`** (up) and **Fn + `.`** (down), the arrow-printed keys. Those characters are left unconverted by the accent layer so the binding holds in every layout.
+- M5Cardputer 1.1.1, the pinned version, defines no arrow key codes at all (`KeysState` has no `up`/`down`), which is why the scroll binding uses those two characters instead of real arrow members.
+
 ## Unreleased — fix portrait display
 
 - Removed a redundant `M5Cardputer.Display.setRotation(1)`. `M5Cardputer.begin()` already applies the landscape rotation, so the second call rotated the UI to portrait and clipped the 240×135 sprite.
