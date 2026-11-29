@@ -231,6 +231,10 @@ static size_t printfUtf8(const char *format,...){
 }
 static size_t keyboardText(uint8_t layout,char c,bool fn,char out[5]){
   bool upper=(c>='A'&&c<='Z');char lower=(char)tolower((unsigned char)c);uint32_t cp=0;
+  // Fn + a letter is the accent layer. Fn + ; or . must not be consumed as ;
+  // (which would become the Polish/Latin glyph), because those two keys are the
+  // scroll arrows.
+  if(fn&&(c==';'||c=='.')){out[0]=c;out[1]=0;return 1;}
   if(fn&&((lower>='a'&&lower<='z'))){
     switch(layout){
       case 1:switch(lower){case 'a':cp=0x0105;break;case 'c':cp=0x0107;break;case 'e':cp=0x0119;break;case 'l':cp=0x0142;break;case 'n':cp=0x0144;break;case 'o':cp=0x00F3;break;case 's':cp=0x015B;break;case 'x':cp=0x017A;break;case 'z':cp=0x017C;break;}break;
@@ -1318,7 +1322,10 @@ void loop(){
 #endif
         drawScreen();
       }
-      else if(keyUp(s)||keyDown(s)){int total=0;for(int i=0;i<historyCount;i++)if(history[i].roomId==roomId)total++;int maxBack=total>VISIBLE_MESSAGES?total-VISIBLE_MESSAGES:0;if(keyUp(s)&&scrollBack<maxBack)scrollBack++;if(keyDown(s)&&scrollBack>0)scrollBack--;drawScreen();}
+      // Scroll on Fn + the arrow-printed keys (; up, . down). Plain w/s/j/k must
+      // stay typeable, and M5Cardputer 1.1.1 exposes no arrow key codes at all.
+      else if(s.fn&&keyUp(s)){int total=0;for(int i=0;i<historyCount;i++)if(history[i].roomId==roomId)total++;int maxBack=total>VISIBLE_MESSAGES?total-VISIBLE_MESSAGES:0;if(scrollBack<maxBack)scrollBack++;drawScreen();}
+      else if(s.fn&&keyDown(s)){if(scrollBack>0)scrollBack--;drawScreen();}
       else{
         for(char c:s.word)if(c>=32&&c<=126)appendMapped(inputLine,sizeof(inputLine),inputLen,s,c);
         // Base Backspace and Fn-layer DEL both erase one character; no Fn needed for Backspace.
