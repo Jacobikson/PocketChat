@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — fix portrait display
+
+- Removed a redundant `M5Cardputer.Display.setRotation(1)`. `M5Cardputer.begin()` already applies the landscape rotation, so the second call rotated the UI to portrait and clipped the 240×135 sprite.
+
 ## Unreleased — participant build contains no key-escrow path
 
 - `release/PocketChat-Cardputer-ADV.bin` rebuilt from the fixed sources: 1,096,512 bytes, SHA-256 `7774257e…7fc3`. The previous image (1,097,648 bytes, `254f6d2c…b205`) still contained the key-wrap path and is superseded.
