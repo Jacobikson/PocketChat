@@ -60,7 +60,7 @@ jobs:
           python-version: "3.11"
 
       - name: Cache PlatformIO
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             ~/.cache/pip
@@ -69,10 +69,12 @@ jobs:
           restore-keys: |
             pio-${{ runner.os }}-
 
-      - name: Install PlatformIO
+      - name: Install PlatformIO and esptool
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade platformio
+          # esptool is installed explicitly as a module: PlatformIO ships its own
+          # vendored copy under ~/.platformio, which is not importable as -m esptool.
+          pip install --upgrade platformio esptool
 
       - name: Build the participant target
         run: pio run -e cardputer-adv
@@ -105,10 +107,10 @@ jobs:
             exit 1
           fi
 
-          pio pkg install --platform "espressif32@6.7.0" >/dev/null 2>&1 || true
-          python -m esptool --chip esp32s3 image_info "$BIN" | tee image_info.txt
+          python -m esptool --chip esp32s3 image-info "$BIN" 2>&1 | tee image_info.txt
           grep -q "ESP32-S3" image_info.txt || { echo "::error title=Unexpected chip target::Image is not an ESP32-S3 image."; exit 1; }
-          grep -qi "valid" image_info.txt || { echo "::error title=Checksum failure::ESP32-S3 image checksum is not valid."; exit 1; }
+          grep -q "Checksum: .*(valid)" image_info.txt || { echo "::error title=Checksum failure::ESP32-S3 image checksum is not valid."; exit 1; }
+          grep -q "Validation hash: .*(valid)" image_info.txt || { echo "::error title=Hash failure::ESP32-S3 validation hash is not valid."; exit 1; }
 
           sha256sum "$BIN"
           mkdir -p ci-out

@@ -23,7 +23,7 @@ PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer-Adv**. To re
 
 ## Stan repozytorium
 
-Dokumentacja, konfiguracja kompilacji, workflow CI i narzędzia wydania są gotowe. Źródła firmware'u uczestnika (`src/`) oraz gotowe binarium app-only (`release/PocketChat-Cardputer-ADV.bin`) **nie są jeszcze dodane**, więc świeży klon nie zbuduje i nie zainstaluje aplikacji. Pełna lista w [STATUS.md](STATUS.md).
+Źródła, konfiguracja kompilacji, CI i artefakty wydania są w repozytorium. Świeży klon buduje się przez `pio run -e cardputer-adv`, a `release/PocketChat-Cardputer-ADV.bin` to obraz app-only (1 097 648 bajtów, SHA-256 `254f6d2c…b205`), który przechodzi walidację ESP32-S3. Testy na fizycznym urządzeniu są nadal do wykonania — szczegóły w [STATUS.md](STATUS.md).
 
 ## Kompilacja
 

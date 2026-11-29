@@ -24,7 +24,7 @@ PocketChat is a standalone peer-to-peer chat app for **M5Stack Cardputer-Adv**. 
 
 ## Repository status
 
-The documentation, build configuration, CI workflow, and release tooling are in place. The participant firmware sources (`src/`) and the built app-only binary (`release/PocketChat-Cardputer-ADV.bin`) are **not committed yet**, so a fresh clone cannot build or install the app. See [STATUS.md](STATUS.md) for exactly what is done and what is outstanding.
+Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image (1,097,648 bytes, SHA-256 `254f6d2c…b205`) that passes ESP32-S3 validation. Physical hardware testing is still outstanding — see [STATUS.md](STATUS.md).
 
 ## Build
 
@@ -48,6 +48,6 @@ Copy the app-only `.bin` from a release to the Cardputer's M5Launcher SD card an
 
 ## Build/test status
 
-CI builds `cardputer-adv` and validates that the output is an app-only ESP32-S3 image with a valid checksum. Physical testing is still required for Wi-Fi, SD transfers, screen sleep/wake, all five languages, keyboard layouts, and accented input before an official release. AP client isolation can block discovery and transfers.
+CI builds `cardputer-adv` from the committed sources and validates that the output is an app-only ESP32-S3 image with a valid checksum and validation hash. Physical testing is still required for Wi-Fi, SD transfers, screen sleep/wake, all five languages, keyboard layouts, and accented input before a tagged release. AP client isolation can block discovery and transfers.
 
 See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [STATUS.md](STATUS.md).

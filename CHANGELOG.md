@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased — repository scaffolding
+## Unreleased — repository complete
+
+- Participant firmware sources added: `src/main.cpp`, `src/i18n.h`, `src/moderator_public_key.h`.
+- App-only binary added at `release/PocketChat-Cardputer-ADV.bin` — 1,097,648 bytes, SHA-256 `254f6d2c76c8b44f93ca59f28ceed4dc3449af49e3cff18e8db65b40edc4b205`.
+- CI now builds the committed sources and gates the output on ESP32-S3 chip target, image checksum, and validation hash.
+- Fixed CI image validation: `esptool` is installed as an importable module, and `image_info` (deprecated) replaced with `image-info`.
+- Removed the placeholder `release/README.md` now that the real artifact is present.
+- Documented the participant build's moderator-packet verification and room-key wrap in `STATUS.md`.
+
+## Repository scaffolding
 
 - Added CI (`.github/workflows/build.yml`): builds `cardputer-adv`, rejects merged/full-flash images, validates the output as an ESP32-S3 application image with a valid checksum, and uploads the app-only binary.
 - Added `scripts/sync-release.sh` and `scripts/verify-release.sh` for refreshing `release/` from a build and gating merged images out of a release.
