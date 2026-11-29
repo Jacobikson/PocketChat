@@ -1230,7 +1230,10 @@ static void processRx(){
 }
 
 void setup(){
-  auto cfg=M5.config();M5Cardputer.begin(cfg,true);M5Cardputer.Display.setRotation(1);M5Cardputer.Display.setBrightness(150);
+  // M5Cardputer.begin() already puts the panel in landscape (rotation 1 for this
+  // board). Setting rotation again rotates a second time and the UI comes up
+  // portrait with the sprite clipped, so the rotation is not set here.
+  auto cfg=M5.config();M5Cardputer.begin(cfg,true);M5Cardputer.Display.setBrightness(150);
   canvas.setColorDepth(16);canvas.createSprite(240,135);canvas.setTextFont(1);canvas.setTextSize(1);canvas.setTextWrap(false);
   prefs.begin("pchat",false);if(prefs.getBytesLength("devid")==sizeof(deviceId))prefs.getBytes("devid",deviceId,sizeof(deviceId));else{esp_fill_random(deviceId,sizeof(deviceId));uint8_t any=0;for(uint8_t b:deviceId)any|=b;if(!any)deviceId[7]=1;prefs.putBytes("devid",deviceId,sizeof(deviceId));}String stored=prefs.getString("nick","");snprintf(nickname,sizeof(nickname),"%s",stored.c_str());
   String ssid=prefs.getString("ssid","");String pass=prefs.getString("pass","");snprintf(wifiSsid,sizeof(wifiSsid),"%s",ssid.c_str());snprintf(wifiPass,sizeof(wifiPass),"%s",pass.c_str());
