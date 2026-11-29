@@ -17,20 +17,20 @@ _Last updated: 2026-11-28_
 | CI | `.github/workflows/build.yml` — builds, rejects merged images, validates ESP32-S3, uploads artifact |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` |
 | Release tooling | `scripts/sync-release.sh`, `scripts/verify-release.sh` |
-| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,096,512 bytes |
+| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,096,496 bytes |
 | Release refresh | `.github/workflows/refresh-release.yml` — manual rebuild that commits the image |
 
 ## Verified
 
 The checked-in binary is the current build of these sources, produced by the release-refresh workflow and re-verified locally:
 
-- Size: 1,096,512 bytes
-- SHA-256: `7774257eb6f929be552d962dc705e79f44aea565e87f08a3e29bf7c2a9557fc3`
-- Built by the **Refresh release artifacts** workflow from the sources that exclude the key-wrap path
+- Size: 1,096,496 bytes
+- SHA-256: `d0635ab22b6ef786b85bda7a19879c809be91f8eb0d1538b632dd7bca2fb3132`
+- Built by the **Refresh release artifacts** workflow from the sources that exclude the key-wrap path and set the display orientation correctly
 - `esptool image-info`: ESP32-S3, 5 segments, app-only layout, checksum `0xaf` valid, validation hash valid
 - `scripts/verify-release.sh`: passes
 
-The earlier handoff artifact (1,097,648 bytes, SHA-256 `254f6d2c…b205`) matched the size and hash recorded in the project handoff, but it was built before the key-wrap path was removed and therefore no longer corresponds to these sources. It is superseded by the build above.
+Earlier images are superseded: 1,097,648 bytes `254f6d2c…b205` (matched the project handoff, but still contained the key-wrap path) and 1,096,512 bytes `7774257e…7fc3` (key-wrap removed, but displayed portrait). Neither corresponds to the current sources.
 
 CI builds the target from the committed sources and applies the same gate on every push that touches firmware sources.
 
