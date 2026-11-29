@@ -116,10 +116,22 @@ jobs:
           mkdir -p ci-out
           cp "$BIN" ci-out/PocketChat-Cardputer-ADV.bin
           ( cd ci-out && sha256sum PocketChat-Cardputer-ADV.bin > SHA256SUMS.txt )
+
+          # The committed release image is validated in its own right. A byte
+          # comparison against this build would always differ (the app image
+          # embeds build time and toolchain metadata), so it is not used as a gate.
           if [ -f "$APP" ]; then
             echo "--- checked-in release artifact ---"
+            ASIZE=$(stat -c %s "$APP")
+            AMAGIC=$(od -An -tx1 -N1 "$APP" | tr -d ' \n')
+            echo "size: $ASIZE  magic: 0x$AMAGIC"
             sha256sum "$APP"
-            cmp -s "$BIN" "$APP" || echo "::warning title=release/ artifact differs::release/PocketChat-Cardputer-ADV.bin does not match this build. Refresh it before tagging a release."
+            [ "$AMAGIC" = "e9" ] || { echo "::error title=Release artifact is not an app image::release/PocketChat-Cardputer-ADV.bin is not an ESP32 application image."; exit 1; }
+            [ "$ASIZE" -le 2097152 ] || { echo "::error title=Release artifact looks merged::release/PocketChat-Cardputer-ADV.bin exceeds the app size limit."; exit 1; }
+            python -m esptool --chip esp32s3 image-info "$APP" > app_info.txt 2>&1
+            grep -q "ESP32-S3" app_info.txt || { echo "::error title=Release artifact wrong chip::release/PocketChat-Cardputer-ADV.bin is not an ESP32-S3 image."; exit 1; }
+            grep -q "Checksum: .*(valid)" app_info.txt || { echo "::error title=Release artifact checksum invalid::release/PocketChat-Cardputer-ADV.bin failed validation."; exit 1; }
+            echo "release artifact: valid app-only ESP32-S3 image"
           else
             echo "::warning title=No release artifact::release/PocketChat-Cardputer-ADV.bin is missing from the repository."
           fi

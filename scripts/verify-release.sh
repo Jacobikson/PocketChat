@@ -48,4 +48,11 @@ else
   printf '      Install it with: pip install esptool\n'
 fi
 
+# --- build reproducibility note -------------------------------------------
+# This image embeds build time, toolchain identity, and ELF metadata, so a
+# rebuild on another machine will not produce the same bytes. A release is
+# therefore verified by this script (image validity) rather than by comparing
+# hashes against a previous build. CI applies the same checks to the committed
+# artifact on every run.
+
 printf '\nPassed. Safe to publish as an M5Launcher/M5Burner app-only image.\n'

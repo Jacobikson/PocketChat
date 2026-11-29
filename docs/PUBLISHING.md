@@ -83,6 +83,12 @@ M5Burner distributes catalog firmware. Repository-side preparation for a submiss
 
 Submit through M5Stack's current official M5Burner catalog process; the catalog requirements and submission route change over time, so follow their published instructions rather than a copy kept here. Keep the listing text limited to the participant application.
 
+## Reproducibility
+
+The app image embeds build time, toolchain identity, and ELF metadata, so rebuilding the same sources on a different machine produces a different SHA-256. Do not treat a hash mismatch against an older build as a defect, and do not gate a release on byte-identical output.
+
+A release is verified by image validity instead: `scripts/verify-release.sh` and CI both check the chip target, checksum, and validation hash. The checksum file exists so users can confirm their download arrived intact, not to prove the build is byte-reproducible.
+
 ## Verifying a download
 
 Users should verify before flashing:
