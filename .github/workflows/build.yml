@@ -1,7 +1,8 @@
 name: Build participant firmware
 
-# The build job needs the firmware sources. It is triggered by changes to them
-# rather than by every commit, so documentation-only changes stay green.
+# Triggered by anything that can change or invalidate the firmware image, so
+# documentation-only commits stay green. release/ is included because the
+# committed .bin is validated here; scripts/ because the checks live there.
 on:
   push:
     branches: [main]
@@ -9,6 +10,8 @@ on:
       - "src/**"
       - "include/**"
       - "lib/**"
+      - "release/**"
+      - "scripts/**"
       - "platformio.ini"
       - ".github/workflows/build.yml"
   pull_request:
@@ -16,6 +19,8 @@ on:
       - "src/**"
       - "include/**"
       - "lib/**"
+      - "release/**"
+      - "scripts/**"
       - "platformio.ini"
       - ".github/workflows/build.yml"
   workflow_dispatch:

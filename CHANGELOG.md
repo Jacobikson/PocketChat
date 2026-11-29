@@ -2,6 +2,9 @@
 
 ## Unreleased — participant build contains no key-escrow path
 
+- `release/PocketChat-Cardputer-ADV.bin` rebuilt from the fixed sources: 1,096,512 bytes, SHA-256 `7774257e…7fc3`. The previous image (1,097,648 bytes, `254f6d2c…b205`) still contained the key-wrap path and is superseded.
+- Added `.github/workflows/refresh-release.yml`: a manual workflow that rebuilds the image, validates it, and commits it to `release/` so the artifact never drifts from the sources.
+
 - Moved `ecdhToAdmin()` and `sendAdminKeyEnvelope()` behind `#if POCKETCHAT_ADMIN` and gave the latter an inert participant stub, so a participant device can no longer wrap a private-room key for a moderator. Key verification of signed notices is unchanged.
 - Added a CI guard that fails if key-wrapping symbols reappear in the participant preprocessor output.
 - Documented the exact participant-build scope in `STATUS.md` and `SECURITY.md`.

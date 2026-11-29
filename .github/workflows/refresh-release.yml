@@ -1,0 +1,106 @@
+name: Refresh release artifacts
+
+# Rebuilds the participant image and commits it to release/ so the artifact in
+# the tree always matches the sources. Run this after any source change that
+# affects the binary.
+#
+# Trigger manually from the Actions tab (Run workflow) or with:
+#   gh workflow run refresh-release.yml
+#
+# Only touches release/PocketChat-Cardputer-ADV.bin and release/SHA256SUMS.txt.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-release
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Rebuild and commit release artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Preflight — firmware sources present
+        run: |
+          if [ ! -d src ] || [ -z "$(ls -A src 2>/dev/null)" ]; then
+            echo "::error title=Firmware sources missing::Nothing to build."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Install PlatformIO and esptool
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio esptool
+
+      - name: Check participant build boundary
+        run: bash scripts/check-participant-build.sh
+
+      - name: Build the participant target
+        run: pio run -e cardputer-adv
+
+      - name: Refresh release/ from the build
+        run: bash scripts/sync-release.sh
+
+      - name: Show result
+        run: |
+          echo "Generated artifact:"
+          sha256sum release/PocketChat-Cardputer-ADV.bin
+          stat -c '%s bytes' release/PocketChat-Cardputer-ADV.bin
+          echo "---"
+          cat release/SHA256SUMS.txt
+
+      - name: Commit and push
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet -- release/; then
+            echo "::notice title=Nothing to commit::release/ already matches a build of the current sources."
+            exit 0
+          fi
+
+          OLD=$(git rev-parse --short HEAD)
+          SIZE=$(stat -c %s release/PocketChat-Cardputer-ADV.bin)
+          HASH=$(cut -d' ' -f1 release/SHA256SUMS.txt)
+
+          # Written to a file so the multi-line body stays inside this block.
+          {
+            printf 'Refresh app-only release image from %s\n\n' "$OLD"
+            printf 'Built from %s by the refresh-release workflow.\n' "$OLD"
+            printf 'Size: %s bytes\n' "$SIZE"
+            printf 'SHA-256: %s\n' "$HASH"
+          } > commit-msg.txt
+
+          git add release/PocketChat-Cardputer-ADV.bin release/SHA256SUMS.txt
+          git commit -F commit-msg.txt
+          rm -f commit-msg.txt
+          git push origin HEAD:main
+
+          echo "::notice title=Release image refreshed::release/ now matches a build of ${OLD}."
