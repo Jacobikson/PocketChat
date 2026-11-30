@@ -17,20 +17,20 @@ _Last updated: 2026-11-30_
 | CI | `.github/workflows/build.yml` — builds, rejects merged images, validates ESP32-S3, uploads artifact |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` |
 | Release tooling | `scripts/sync-release.sh`, `scripts/verify-release.sh` |
-| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,098,320 bytes |
+| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,097,872 bytes |
 | Release refresh | `.github/workflows/refresh-release.yml` — manual rebuild that commits the image to `release/refresh` and opens a PR (a ruleset forbids bot pushes to `main`) |
 
 ## Verified
 
 The checked-in binary is the current build of these sources, produced by the release-refresh workflow and re-verified locally:
 
-- Size: 1,098,320 bytes
-- SHA-256: `21e257dd4e708db85048c2d800ef091ade3c4681af3410bb0244738111df68b8`
+- Size: 1,097,872 bytes
+- SHA-256: `96d44c54b886a09230e186bb898c5aa8df3e48090b014d5561a59268fc3837cb`
 - Built by the **Refresh release artifacts** workflow from the sources that exclude the key-wrap path and fix the display orientation and text input
 - `esptool image-info`: ESP32-S3, 5 segments, app-only layout, checksum `0x5c` valid, validation hash valid
 - `scripts/verify-release.sh`: passes
 
-Earlier images are superseded: 1,096,528 bytes `b5aee8ae…b226` (2.4.0, hardware-tested, but without the About screen, the new themes or the classic-Cardputer work), 1,097,648 bytes `254f6d2c…b205` (matched the project handoff, but still contained the key-wrap path), 1,096,512 bytes `7774257e…7fc3` (key-wrap removed, but displayed portrait) and 1,096,496 bytes `d0635ab2…3132` (portrait fixed, but w/s/j/k swallowed). None of them correspond to the current sources; the `release/` directory always holds the only current image.
+Earlier images are superseded: 1,098,320 bytes `21e257dd…68b8` (2.5.0, but the German and Polish About labels were clipped), 1,096,528 bytes `b5aee8ae…b226` (2.4.0, hardware-tested, but without the About screen, the new themes or the classic-Cardputer work), 1,097,648 bytes `254f6d2c…b205` (matched the project handoff, but still contained the key-wrap path), 1,096,512 bytes `7774257e…7fc3` (key-wrap removed, but displayed portrait) and 1,096,496 bytes `d0635ab2…3132` (portrait fixed, but w/s/j/k swallowed). None of them correspond to the current sources; the `release/` directory always holds the only current image.
 
 CI builds the target from the committed sources and applies the same gate on every push that touches firmware sources.
 
@@ -66,7 +66,7 @@ A Cardputer-Adv was flashed with the 2.4.0 image (1,096,528 bytes, `b5aee8ae…b
 - Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
 - General interface navigation and room use
 
-The 2.5.0 image (1,098,320 bytes, `21e257dd…68b8`) is built and validated but **not yet flashed**. Confirmed only by build and static checks:
+The 2.5.0 image (1,097,872 bytes, `96d44c54…37cb`) is built and validated but **not yet flashed**. Confirmed only by build and static checks:
 
 - Seven themes compile and the theme index is range-clamped
 - The About screen exists in the participant build and is reachable from Settings → `0`

@@ -7,7 +7,7 @@
 - **Classic Cardputer** — the same image is intended to run on the non-Adv model. The pinned `M5Cardputer` 1.1.1 already picks the keyboard driver from `M5.getBoard()`, so no model-specific code was needed; the detected board is logged at boot for bug reports.
 - **Not verified** — the classic Cardputer has not been run: no unit was available. The About screen, `README`, `STATUS.md` and these notes all say so.
 
-Image: 1,098,320 bytes, SHA-256 `21e257dd…68b8`.
+Image: 1,097,872 bytes, SHA-256 `96d44c54…37cb`.
 
 ### Build and release plumbing
 
