@@ -27,6 +27,7 @@
 #include <cctype>
 #include <stdarg.h>
 #include "i18n.h"
+#include "lora.h"
 
 // PocketChat 2 for M5Stack Cardputer-Adv.
 // Public rooms are open broadcast. Private rooms use an invite code and AES-GCM.
@@ -37,6 +38,9 @@ static constexpr const char *POCKETCHAT_AUTHOR  = "Jacobikson";
 static constexpr const char *POCKETCHAT_REPO    = "github.com/Jacobikson/PocketChat";
 
 static constexpr uint8_t RADIO_CHANNEL = 6;
+// On LoRa a presence frame costs ~130 ms of airtime at SF9; one every ten
+// minutes keeps the peer list warm for under 0.03% of the hourly budget.
+static constexpr uint32_t LORA_PRESENCE_MS = 600000UL;
 static constexpr uint32_t PACKET_MAGIC = 0x50434832; // PCH2
 static constexpr size_t NICK_LEN = 13;
 static constexpr size_t TEXT_LEN = 73; // 72 UTF-8 bytes for text
@@ -103,6 +107,15 @@ ScreenMode screenMode = MODE_CHAT;
 bool firstNickSetup = false, hasPrivateKey = false;
 bool radioReady = false, soundOn = false, peerSeen = false, cursorOn = true;
 bool transportWifi = false, wifiStarted = false, udpReady = false, networkConfigActive = false;
+// Three transports, mutually exclusive: the mode is chosen in settings and the
+// device restarts. transportWifi stays as a derived flag because the file
+// already asks "am I on the LAN?" in about twenty places.
+enum Transport : uint8_t { TRANSPORT_ESPNOW = 0, TRANSPORT_WIFI = 1, TRANSPORT_LORA = 2 };
+Transport transport = TRANSPORT_ESPNOW;
+bool transportWifi = false, wifiStarted = false, udpReady = false, networkConfigActive = false;
+bool transportLora() { return transport == TRANSPORT_LORA; }
+bool loraReady = false;
+lora::Region loraRegion = lora::REGION_EU868;
 char wifiSsid[33] = "", wifiPass[65] = "";
 char wifiSsidDraft[33] = "", wifiPassDraft[65] = "";
 char networkNotice[32] = "";
@@ -412,6 +425,27 @@ static void drawNetworkSettings() {
   canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(12,89);printfUtf8("SSID: %.24s",wifiSsid[0]?wifiSsid:"(not set)");
   canvas.setTextColor(transportWifi&&radioReady?C_GREEN:C_ORANGE,C_BG);canvas.setCursor(12,105);
   if(!transportWifi)printUtf8("ESP-NOW ready; radio channel 6");
+  canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);
+  printUtf8(transportLora()?"MODE: LORA":(transportWifi?"MODE: WI-FI LAN":"MODE: ESP-NOW"));
+  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,37);printUtf8("1  ESP-NOW (no router)");
+  canvas.setCursor(12,51);printUtf8("2  Wi-Fi on the same LAN");
+  if(!transportLora()){
+    canvas.setCursor(12,65);printUtf8("3  Scan and choose a network");
+    canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(12,80);printfUtf8("SSID: %.24s",wifiSsid[0]?wifiSsid:"(not set)");
+    canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,94);printUtf8("4  LoRa (Cap LoRa-1262)");
+  }else{
+    // LoRa mode: the LAN rows are meaningless, so the space goes to the radio.
+    const lora::Status ls=lora::status();
+    canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,65);printfUtf8("BAND %s   %s",lora::profile(loraRegion).name,loraReady?"OK":"NO CAP");
+    canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,79);printfUtf8("%.28s",lora::profile(loraRegion).note);
+    canvas.setTextColor(loraReady?C_GREEN:C_ORANGE,C_BG);canvas.setCursor(12,94);
+    if(!loraReady)printUtf8("Insert cap and restart");
+    else printfUtf8("TX %lu  RX %lu  Q%u/%u",(unsigned long)ls.sent,(unsigned long)ls.received,(unsigned)lora::queued(),(unsigned)lora::queueCapacity());
+    canvas.setTextColor(C_ACCENT,C_BG);canvas.setCursor(12,105);printUtf8("0  Change band (restarts)");
+  }
+  canvas.setTextColor((transportWifi||transportLora())&&radioReady?C_GREEN:C_ORANGE,C_BG);canvas.setCursor(12,115);
+  if(transportLora())printfUtf8("%s",loraReady?"LoRa ready":"LoRa radio absent");
+  else if(!transportWifi)printUtf8("ESP-NOW ready; radio channel 6");
   else if(WiFi.status()==WL_CONNECTED)printfUtf8("LAN connected: %s",WiFi.localIP().toString().c_str());
   else printUtf8("Wi-Fi not connected");
   canvas.setTextColor(networkNotice[0]?C_ORANGE:C_MUTED,C_BG);canvas.setCursor(12,123);printUtf8(networkNotice[0]?networkNotice:"TAB back  |  Select restarts device");canvas.pushSprite(0,0);
@@ -498,6 +532,7 @@ static void drawSettings() {
   canvas.setCursor(10,97); printUtf8("6 SOUND"); canvas.setTextColor(soundOn?C_GREEN:C_MUTED,C_BG); canvas.setCursor(83,97); printUtf8(soundOn?"ON":"OFF");
   canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,110); printUtf8("7 NETWORK");
   canvas.setTextColor(C_ORANGE,C_BG); canvas.setCursor(92,110); printUtf8(transportWifi?"WI-FI LAN":"ESP-NOW");
+  canvas.setTextColor(C_ORANGE,C_BG); canvas.setCursor(92,110); printUtf8(transportLora()?"LORA":(transportWifi?"WI-FI LAN":"ESP-NOW"));
 #if POCKETCHAT_ADMIN
   canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,123); printUtf8("8 ADMIN PANEL");
 #else
@@ -555,6 +590,8 @@ static void drawFiles() {
   canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8("WI-FI FILE TRANSFER");
   canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);printfUtf8("PIN %06lu  %.19s",(unsigned long)fileTransferPin,currentSdDir.c_str());
   if(!transportWifi||WiFi.status()!=WL_CONNECTED){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("Connect to Wi-Fi LAN first.");}
+  if(transportLora()){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("LoRa cannot carry files.");canvas.setCursor(12,50);printUtf8("Switch to Wi-Fi LAN to transfer.");}
+  else if(!transportWifi||WiFi.status()!=WL_CONNECTED){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("Connect to Wi-Fi LAN first.");}
   else if(!sdReady){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("Insert card, press R to retry.");}
   else if(sdEntries.empty()){canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,38);printUtf8("Folder is empty.");}
   else {
@@ -595,10 +632,12 @@ static void drawChat() {
   printUtf8(!radioReady?(transportWifi?(wifiSsid[0]?"CONNECT":"SET WIFI"):"RADIO!"):(online?"ONLINE":"READY"));
   canvas.setTextColor(C_MUTED,C_PANEL); canvas.setCursor(7,17);
 #if POCKETCHAT_ADMIN
-  if(transportWifi)printUtf8(adminActive?"WI-FI LAN / @ADMIN":"WI-FI LAN / OWNER");
+  if(transportLora())printfUtf8("LORA %s / @ADMIN",lora::profile(loraRegion).name);
+  else if(transportWifi)printUtf8(adminActive?"WI-FI LAN / @ADMIN":"WI-FI LAN / OWNER");
   else printUtf8(adminActive?"ESP-NOW 6 / @ADMIN":"ESP-NOW 6 / OWNER");
 #else
-  if(transportWifi)printfUtf8("WI-FI LAN / @%.10s",nickname);
+  if(transportLora())printfUtf8("LORA %s / @%.6s",lora::profile(loraRegion).name,nickname);
+  else if(transportWifi)printfUtf8("WI-FI LAN / @%.10s",nickname);
   else printfUtf8("ESP-NOW 6 / @%.10s",nickname);
 #endif
   int indexes[HISTORY_SIZE]; int total=0;
@@ -615,6 +654,20 @@ static void drawChat() {
     if(chars>36){canvas.setCursor(12,y+19);utf8CopyChars(m.text,36,36,line2,sizeof(line2));printUtf8(line2);} y+=28;
   }
   if(total==0){canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(13,48);printUtf8("This room is quiet.");canvas.setCursor(13,62);printUtf8("TAB: settings    UP/DOWN: history");}
+  if(transportLora()&&loraReady){
+    // Airtime budget, stated plainly: queue depth and, when a message has to
+    // wait, roughly how long. The regulation, not a bug, is what causes the wait.
+    const lora::Status ls=lora::status();
+    const uint8_t q=lora::queued();
+    canvas.setTextColor(q?C_ORANGE:C_MUTED,C_BG);canvas.setCursor(8,107);
+    if(q){
+      const uint32_t waitMs=lora::msUntilSendable(sizeof(WirePacket));
+      if(waitMs==UINT32_MAX)printfUtf8("Queued %u; frame too large for band",(unsigned)q);
+      else printfUtf8("Queued %u/%u  ~%lus",(unsigned)q,(unsigned)lora::queueCapacity(),(unsigned long)(waitMs/1000UL));
+    }else{
+      printfUtf8("LoRa %s  TX %lu  RX %lu",lora::profile(loraRegion).name,(unsigned long)ls.sent,(unsigned long)ls.received);
+    }
+  }
   canvas.fillRoundRect(5,119,230,13,4,C_PANEL2);canvas.setTextColor(C_ACCENT,C_PANEL2);canvas.setCursor(10,122);printfUtf8("%s>",utf8Tail(nickname,10));
   canvas.setTextColor(C_WHITE,C_PANEL2);size_t maxVisible=19;size_t offset=utf8Count(inputLine)>maxVisible?utf8Count(inputLine)-maxVisible:0;char visible[80];utf8CopyChars(inputLine,offset,maxVisible,visible,sizeof(visible));
   canvas.setCursor(10+(utf8Count(nickname)+1)*6,122);printUtf8(visible);if(cursorOn)printUtf8("_");
@@ -696,7 +749,6 @@ static bool verifyAdminEvent(const AdminJoinPacket &p){return verifyAdminData((c
 static bool verifyAdminNotice(const AdminNoticePacket &p){return verifyAdminData((const uint8_t*)&p,offsetof(AdminNoticePacket,signature),p.signature);}
 static bool verifyAdminMute(const AdminMutePacket &p){return verifyAdminData((const uint8_t*)&p,offsetof(AdminMutePacket,signature),p.signature);}
 
-static bool sendRawPacket(const uint8_t *data,size_t len);
 
 static bool sendAdminEvent(uint32_t target,uint8_t kind){
 #if POCKETCHAT_ADMIN
@@ -802,6 +854,8 @@ static bool initRadio(){
 
 static void startWiFiClient(){
   networkConfigActive=false;transportWifi=true;radioReady=false;udpReady=false;wifiStarted=false;
+  transport=TRANSPORT_WIFI;transportWifi=true;
+  networkConfigActive=false;radioReady=false;udpReady=false;wifiStarted=false;
   WiFi.mode(WIFI_STA);WiFi.setSleep(false);WiFi.disconnect(false,false);
   if(!wifiSsid[0])return;
   WiFi.begin(wifiSsid,wifiPass);wifiStarted=true;lastWifiAttempt=millis();
@@ -834,8 +888,16 @@ static void pollWiFi(){
   }
 }
 
+// Called by the LoRa driver for every frame it pulls off the air. The wire
+// format is identical to ESP-NOW and UDP, so the same parser handles it; there
+// is simply no MAC or IP to attribute the frame to.
+static void onLoRaFrame(const uint8_t *data,size_t len){
+  if(len>0&&len<=(int)RX_FRAME_MAX)queueReceived(nullptr,data,(int)len);
+}
+
 static bool sendRawPacket(const uint8_t *data,size_t len){
   if(!radioReady||!data)return false;
+  if(transportLora())return lora::enqueue(data,len);
   if(transportWifi){
     if(!udpReady||!udp.beginPacket(lanBroadcast,CHAT_UDP_PORT))return false;
     size_t written=udp.write(data,len);return written==len&&udp.endPacket()==1;
@@ -1082,11 +1144,32 @@ static void saveWifiCredentials(){
 static void restartWithTransport(bool useWifi){
   if(useWifi&&!wifiSsid[0]){startNetworkScan();return;}
   prefs.putBool("wifi",useWifi);snprintf(networkNotice,sizeof(networkNotice),"Restarting with new mode...");drawScreen();delay(200);ESP.restart();
+static void restartWithTransport(Transport mode){
+  if(mode==TRANSPORT_WIFI&&!wifiSsid[0]){startNetworkScan();return;}
+  prefs.putUChar("xport",(uint8_t)mode);
+  // Keep the old key in step so a downgrade to a pre-LoRa build still boots
+  // into the mode the user last chose.
+  prefs.putBool("wifi",mode==TRANSPORT_WIFI);
+  snprintf(networkNotice,sizeof(networkNotice),"Restarting with new mode...");drawScreen();delay(200);ESP.restart();
 }
 
 static void handleNetworkKeys(const Keyboard_Class::KeysState &s){
   if(s.tab){networkNotice[0]='\0';if(networkConfigActive)resumePriorTransport();screenMode=MODE_SETTINGS;drawScreen();return;}
   for(char c:s.word){if(c=='1')restartWithTransport(false);else if(c=='2')restartWithTransport(true);else if(c=='3')startNetworkScan();}
+  for(char c:s.word){
+    if(c=='1')restartWithTransport(TRANSPORT_ESPNOW);
+    else if(c=='2')restartWithTransport(TRANSPORT_WIFI);
+    else if(c=='3'&&!transportLora())startNetworkScan();
+    else if(c=='4'&&!transportLora())restartWithTransport(TRANSPORT_LORA);
+    else if(c=='0'&&transportLora()){
+      // The band is a legal choice, not a preference: it is written to flash and
+      // the screen says which one is active.
+      loraRegion=(lora::Region)((loraRegion+1)%lora::REGION_COUNT);
+      prefs.putUChar("lreg",(uint8_t)loraRegion);
+      snprintf(networkNotice,sizeof(networkNotice),"Restarting on %s...",lora::profile(loraRegion).name);
+      drawScreen();delay(200);ESP.restart();
+    }
+  }
 }
 
 static void handleWifiSetupKeys(const Keyboard_Class::KeysState &s){
@@ -1182,6 +1265,18 @@ static void handleCommand(){
 #endif
     else addMessage("SYSTEM","Unknown command. Try /help",false);
   }else{if(sendMessage(inputLine))addMessage((POCKETCHAT_ADMIN&&adminActive)?"ADMIN":nickname,inputLine,true);else addMessage("SYSTEM","Radio send failed",false);}
+  }else{
+    const bool queued=sendMessage(inputLine);
+    if(queued){
+      // On LoRa the frame is accepted into the queue, not yet on the air. The
+      // message is shown as sent because it will be; the status row carries the
+      // honest state of the queue.
+      addMessage((POCKETCHAT_ADMIN&&adminActive)?"ADMIN":nickname,inputLine,true);
+      if(transportLora()&&lora::queued()>0)addMessage("SYSTEM","Queued; sending as airtime allows",false);
+    }else if(transportLora()){
+      addMessage("SYSTEM",loraReady?(lora::queued()>=lora::queueCapacity()?"LoRa queue full; wait":"Frame too large for this band"):"LoRa cap not detected",false);
+    }else addMessage("SYSTEM","Radio send failed",false);
+  }
   inputLen=0;inputLine[0]='\0';drawScreen();
 }
 
@@ -1290,12 +1385,27 @@ void setup(){
   String ssid=prefs.getString("ssid","");String pass=prefs.getString("pass","");snprintf(wifiSsid,sizeof(wifiSsid),"%s",ssid.c_str());snprintf(wifiPass,sizeof(wifiPass),"%s",pass.c_str());
   if(wifiSsid[0])storeSavedPassword(wifiSsid,wifiPass);
   transportWifi=prefs.getBool("wifi",false);
+  // Stored mode. "wifi" is the pre-LoRa key; "xport" is authoritative when set.
+  {
+    uint8_t storedTransport=prefs.getUChar("xport",0xFF);
+    if(storedTransport<=TRANSPORT_LORA)transport=(Transport)storedTransport;
+    else transport=prefs.getBool("wifi",false)?TRANSPORT_WIFI:TRANSPORT_ESPNOW;
+    transportWifi=(transport==TRANSPORT_WIFI);
+  }
   themeId=prefs.getUChar("theme",0)%THEME_COUNT;soundOn=prefs.getBool("sound",false);languageId=prefs.getUChar("lang",LANG_EN)%LANG_COUNT;languageSelection=languageId;keyboardLayoutId=prefs.getUChar("kbd",0)%5;keyboardSelection=keyboardLayoutId;applyTheme();
   uint32_t storedRoom=prefs.getUInt("room",0);String storedCode=prefs.getString("pcode","");
   char normalized[CODE_LEN+1];uint32_t checkId;uint8_t key[32];
   if((storedRoom&0x80000000UL)&&normalizeCode(storedCode.c_str(),normalized)&&deriveRoomKey(normalized,&checkId,key)&&checkId==storedRoom){roomId=storedRoom;snprintf(privateCode,sizeof(privateCode),"%s",normalized);memcpy(privateKey,key,32);hasPrivateKey=true;}
   else roomId=storedRoom<PUBLIC_ROOM_COUNT?storedRoom:0;
   if(transportWifi)startWiFiClient();else radioReady=initRadio();
+  loraRegion=(lora::Region)(prefs.getUChar("lreg",0)%lora::REGION_COUNT);
+  if(transport==TRANSPORT_LORA){
+    // Bring up the cap before anything is drawn: if it is absent the user has
+    // to be told, not left staring at a link that will never carry a message.
+    loraReady=lora::begin(loraRegion);
+    radioReady=loraReady;
+  }
+  else if(transportWifi)startWiFiClient();else radioReady=initRadio();
   if(!nickname[0])beginNickEdit(true);
   else{
 #if POCKETCHAT_ADMIN
@@ -1315,6 +1425,16 @@ void loop(){
   processRx();
   serviceFileTransfer();
   if(radioReady&&millis()-lastPresenceMs>10000UL){sendPresence();lastPresenceMs=millis();}
+  else if(transportLora())lora::poll(onLoRaFrame);
+  processRx();
+  serviceFileTransfer();
+  // Presence keeps the peer list alive on the broadcast transports. On LoRa a
+  // 10 s heartbeat would eat the entire 1% budget on its own, so it is paced
+  // far slower and only sent when the budget actually allows it.
+  {
+    const uint32_t presenceInterval=transportLora()?LORA_PRESENCE_MS:10000UL;
+    if(radioReady&&millis()-lastPresenceMs>presenceInterval){sendPresence();lastPresenceMs=millis();}
+  }
   serviceDisplayIdle();
   if(!screenAsleep&&millis()-lastBlinkMs>450){cursorOn=!cursorOn;lastBlinkMs=millis();drawScreen();}
   if(M5Cardputer.Keyboard.isChange()&&M5Cardputer.Keyboard.isPressed()){
