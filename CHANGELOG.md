@@ -9,6 +9,8 @@
 - **Antenna switch** on P0 of the PI4IOE5V6408 expander at 0x43 is raised before the SX1262 is initialised. Without it the cap receives nothing.
 - **File transfer is refused in LoRa mode** and the screen says why, rather than starting a transfer that cannot finish.
 
+Image: 1,125,376 bytes, SHA-256 `1f65dfc0d0383f62267aa4f7738f397d723dd0d57280843cb7857b28af016bf9`.
+
 ### Not verified
 
 LoRa has **not** been tested on hardware: one cap was available and no second LoRa device. The driver compiles against the pinned RadioLib 6.6.0, the transport is reachable in the participant build (a guard fails if it stops being dispatched), and the built image contains the band, queue and absent-cap strings. Whether the radio comes up on a real cap, whether the antenna switch is energised, and whether two devices can exchange a frame are all open. `STATUS.md` lists the specifics.
