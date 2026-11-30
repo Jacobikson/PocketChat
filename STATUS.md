@@ -117,11 +117,12 @@ Not yet exercised, so not claimed:
 
 ## Outstanding
 
-1. **2.6.0-beta.1 on hardware** — flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised.
+1. **2.6.0-beta.2 on hardware** — flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised.
 2. **Two LoRa devices** — the only way to close the LoRa feature. One cap is not enough: a second Cardputer with a cap, or any LoRa peer speaking the same framing.
 3. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
 4. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
-5. **Publishing the beta** — done. `v2.6.0-beta.1` is published as a pre-release with both files attached (1,125,440 bytes; the GitHub asset digest `sha256:5e03ba34…0cd3` matches `SHA256SUMS.txt`), and `v2.5.0` keeps the "Latest" badge. Assets went up through `.github/workflows/attach-release-assets.yml`, because `gh release upload` fails with EOF on `uploads.github.com` from here and from CI. The next release can use the same workflow.
+5. **Publishing the betas** — beta.2 done. `v2.6.0-beta.2` is published as a pre-release with both files attached (1,126,512 bytes; the asset digest `sha256:b78b03d5…4445` matches `SHA256SUMS.txt`), and `v2.5.0` keeps the "Latest" badge. The image was rebuilt by **Refresh release artifacts** from the merged commit and merged through the `release/refresh` pull request, so the binary matches the sources it claims to be built from.
+ `v2.6.0-beta.1` is published as a pre-release with both files attached (1,125,440 bytes; the GitHub asset digest `sha256:5e03ba34…0cd3` matches `SHA256SUMS.txt`), and `v2.5.0` keeps the "Latest" badge. Assets went up through `.github/workflows/attach-release-assets.yml`, because `gh release upload` fails with EOF on `uploads.github.com` from here and from CI. The next release can use the same workflow.
 6. **Beta feedback channel** — Discussions is enabled. One step left, and it needs the repository owner: post the thread and pin it. `createDiscussion` is refused to the integration ("Resource not accessible by integration"), the same way `has_discussions` was, so the text is ready in [`docs/BETA-REPORTS-POST.md`](docs/BETA-REPORTS-POST.md) — paste it into Discussions → General, pin it, done.
 7. **Classic Cardputer confirmation** — see the section above; needs a unit.
 8. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.

@@ -8,6 +8,8 @@
 - **Seven settings rows fit** because the keys that carry no value (`8` language, `9` keyboard, `0` about) moved into the hint line — they stayed live, the footer just says where they are.
 - **About** now shows the version through a sized buffer, and the whole redesigned interface respects each of the seven themes via `palette()`.
 
+The release is published as **`v2.6.0-beta.2`** (pre-release; `v2.5.0` keeps the Latest badge), image 1,126,512 bytes, SHA-256 `b78b03d5ec6a06bb8f844f4bfb9e4354724df2260c3ea1782cc35a5810d44445`. Release notes: `docs/RELEASE-NOTES-2.6.0-beta.2-EN.md` and `-beta.2.md`.
+
 ### Verifying the text layer
 
 Two host-side tools ship with the source, because these bugs only appear on a screen:

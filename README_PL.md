@@ -38,7 +38,7 @@ Czat (angielski, polski i motyw Daylight), ustawienia, sieć i O programie. To *
 
 ## Stan repozytorium
 
-Źródła, konfiguracja kompilacji, CI i artefakty wydania są w repozytorium. Świeży klon buduje się przez `pio run -e cardputer-adv`, a `release/PocketChat-Cardputer-ADV.bin` to obraz app-only, który przechodzi walidację ESP32-S3 i zgłasza wersję na ekranie O programie. Po każdej zmianie w źródłach odśwież go workflow **Refresh release artifacts**. Na fizycznym urządzeniu sprawdzono obraz 2.4.0 (interfejs, czat, wpisywanie tekstu). Nowości 2.5.0 — ekran O programie i nowe motywy — oraz całe beta.2 **nie były jeszcze uruchamiane na sprzęcie**, a klasyczny Cardputer nie był uruchamiany wcale. Szczegóły w [STATUS.md](STATUS.md).
+Źródła, konfiguracja kompilacji, CI i artefakty wydania są w repozytorium. Świeży klon buduje się przez `pio run -e cardputer-adv`, a `release/PocketChat-Cardputer-ADV.bin` to obraz app-only (1 126 512 bajtów, SHA-256 `b78b03d5…4445`), który przechodzi walidację ESP32-S3 i zgłasza wersję na ekranie O programie. Po każdej zmianie w źródłach odśwież go workflow **Refresh release artifacts**. Na fizycznym urządzeniu sprawdzono obraz 2.4.0 (interfejs, czat, wpisywanie tekstu). Nowości 2.5.0 — ekran O programie i nowe motywy — oraz całe beta.2 **nie były jeszcze uruchamiane na sprzęcie**, a klasyczny Cardputer nie był uruchamiany wcale. Szczegóły w [STATUS.md](STATUS.md).
 
 Autorem PocketChat jest **Jacobikson**. Licencja MIT, © 2026.
 
