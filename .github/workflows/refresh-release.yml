@@ -67,6 +67,15 @@ jobs:
       - name: Build the participant target
         run: pio run -e cardputer-adv
 
+      - name: DEBUG — what did the build actually see
+        run: |
+          echo "::notice title=dbg-head::$(git rev-parse --short HEAD) $(git log -1 --format=%s)"
+          echo "::notice title=dbg-src-hash::$(sha256sum src/main.cpp | cut -d' ' -f1)"
+          echo "::notice title=dbg-new-spacing::$(grep -c 'setCursor(10,96)' src/main.cpp) occurrences"
+          echo "::notice title=dbg-old-spacing::$(grep -c 'setCursor(10,99)' src/main.cpp) occurrences"
+          echo "::notice title=dbg-bin::$(sha256sum .pio/build/cardputer-adv/firmware.bin | cut -d' ' -f1)"
+          echo "::notice title=dbg-rel::$(sha256sum release/PocketChat-Cardputer-ADV.bin | cut -d' ' -f1)"
+
       - name: Refresh release/ from the build
         run: bash scripts/sync-release.sh
 
