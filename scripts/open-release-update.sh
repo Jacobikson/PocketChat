@@ -54,8 +54,14 @@ BODY=$(mktemp)
   printf 'Merge once the build check on this branch is green.\n'
 } > "$BODY"
 
-if gh pr view release/refresh --json number >/dev/null 2>&1; then
-  gh pr edit release/refresh --title "Refresh release image" --body-file "$BODY"
+# Look only at open pull requests. `gh pr view <branch>` also resolves merged and
+# closed ones, so after the first refresh landed it kept rewriting merged PR #31:
+# the run reported success, the image never reached main, and nothing failed.
+# Ask for the number of an *open* pull request explicitly.
+OPEN_PR=$(gh pr list --head release/refresh --state open --json number -q '.[0].number // empty')
+if [ -n "$OPEN_PR" ]; then
+  gh pr edit "$OPEN_PR" --title "Refresh release image" --body-file "$BODY"
+  echo "updated open pull request #$OPEN_PR"
 else
   gh pr create --base main --head release/refresh \
     --title "Refresh release image" --body-file "$BODY"
