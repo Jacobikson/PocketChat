@@ -1,8 +1,10 @@
 <!-- Paste this into Discussions → New discussion → General, then pin it. It is the pinned thread that docs/BETA.md and the release notes point at. Keep it in step with the current beta. -->
 
-This is the thread for **`2.6.0-beta.1`** — the first build with LoRa, for the M5Stack Cap LoRa-1262.
+This is the thread for **`2.6.0-beta.2`** — accented letters that actually render, a redrawn interface, and the LoRa transport from beta.1.
 
-**Download:** [v2.6.0-beta.1](https://github.com/Jacobikson/PocketChat/releases/tag/v2.6.0-beta.1) — app-only image, `PocketChat-Cardputer-ADV.bin`, 1,125,440 bytes, SHA-256 `5e03ba34313d8d039dd6736eba902efeb84067c2ca7b7a3f5e04a3a455c10cd3`. It shows `v2.6.0-beta.1 / BETA` on the About screen; if yours does not, you are running a different file.
+**Download:** [v2.6.0-beta.2](https://github.com/Jacobikson/PocketChat/releases/tag/v2.6.0-beta.2) — app-only image, `PocketChat-Cardputer-ADV.bin`, 1,126,512 bytes, SHA-256 `b78b03d5ec6a06bb8f844f4bfb9e4354724df2260c3ea1782cc35a5810d44445`. It shows `v2.6.0-beta.2 / BETA` on the About screen; if yours does not, you are running a different file.
+
+**What beta.2 asks of you first:** Polish, German, Spanish and French letters — type them with **Fn** + the letter and look at them. Do the accents sit on the letter, is the mark the same colour as the text, does anything overlap the next character? And does the new layout hold up: values aligned right, nothing running off the screen, the footer telling you the right keys? Those are checked by host tests and by rendering the firmware's own draw functions, but the panel is the judge.
 
 **Why it is a beta:** LoRa has never carried a frame between two devices. One cap was available during development and there was no second LoRa unit, so nobody has seen the radio initialise on real hardware, the antenna switch energise, or a message cross the air. Everything else in the build is code that has at least been built and checked statically — the 2.5.0 features were never flashed either.
 
@@ -21,11 +23,13 @@ Please redact Wi-Fi passwords, invite codes, other people's nicknames and person
 
 **Questions worth answering, in order of value:**
 
+- Do accented letters type and read correctly, on your language and layout?
+- Does any label overflow, collide or disappear on the new screens?
 - Does the radio come up?
 - Do two devices see each other's messages?
 - Does the queue counter move the way you expect?
 - Does anything regress on ESP-NOW or Wi-Fi LAN, the two transports that already worked?
 
-**Filing an Issue instead:** the bug template has `LoRa (Cap LoRa-1262)`, a serial-log field and the beta version placeholder. Use it if the problem is clearly a defect rather than a question.
+**Filing an Issue instead:** the bug template has `LoRa (Cap LoRa-1262)`, a serial-log field and the beta version placeholder. A photo of the screen is worth more than a description for anything in this list. Use it if the problem is clearly a defect rather than a question.
 
 **When this stops being a beta:** when the maintainer confirms on hardware that the radio initialises and a message crosses between two devices. Then `2.6.0` ships without the suffix and without the `BETA` marker. There is no date. Whole programme: [docs/BETA.md](https://github.com/Jacobikson/PocketChat/blob/main/docs/BETA.md).
