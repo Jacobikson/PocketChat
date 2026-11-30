@@ -32,6 +32,10 @@
 // Public rooms are open broadcast. Private rooms use an invite code and AES-GCM.
 // All traffic shares ESP-NOW radio channel 6. This is an app binary for M5Launcher.
 
+static constexpr const char *POCKETCHAT_VERSION = "2.5.0";
+static constexpr const char *POCKETCHAT_AUTHOR  = "Jacobikson";
+static constexpr const char *POCKETCHAT_REPO    = "github.com/Jacobikson/PocketChat";
+
 static constexpr uint8_t RADIO_CHANNEL = 6;
 static constexpr uint32_t PACKET_MAGIC = 0x50434832; // PCH2
 static constexpr size_t NICK_LEN = 13;
@@ -43,13 +47,17 @@ static constexpr uint8_t PUBLIC_ROOM_COUNT = 3;
 static const char *PUBLIC_NAMES[PUBLIC_ROOM_COUNT] = {"OGOLNY 1", "OGOLNY 2", "OGOLNY 3"};
 static const char CODE_ALPHABET[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 symbols, 80-bit invite code
 
-enum ScreenMode : uint8_t { MODE_CHAT, MODE_SETTINGS, MODE_NICK, MODE_CREATE_CODE, MODE_JOIN_CODE, MODE_ADMIN_PANEL, MODE_NETWORK, MODE_WIFI_SETUP, MODE_WIFI_SCAN, MODE_ADMIN_USERS, MODE_FILES, MODE_FILE_TARGET, MODE_FILE_PIN, MODE_LANGUAGE_PICK, MODE_KEYBOARD_PICK };
+enum ScreenMode : uint8_t { MODE_CHAT, MODE_SETTINGS, MODE_NICK, MODE_CREATE_CODE, MODE_JOIN_CODE, MODE_ADMIN_PANEL, MODE_NETWORK, MODE_WIFI_SETUP, MODE_WIFI_SCAN, MODE_ADMIN_USERS, MODE_FILES, MODE_FILE_TARGET, MODE_FILE_PIN, MODE_LANGUAGE_PICK, MODE_KEYBOARD_PICK, MODE_ABOUT };
 static constexpr uint8_t KIND_PUBLIC_CHAT=0, KIND_PRIVATE_CHAT=1, KIND_ADMIN_JOIN=2, KIND_ADMIN_KEY=3, KIND_ADMIN_LEAVE=4, KIND_ADMIN_NOTICE=5, KIND_ADMIN_MUTE=6, KIND_PRESENCE=7;
 
 static uint16_t C_BG = 0x0841, C_PANEL = 0x10A3, C_PANEL2 = 0x18E5;
 static uint16_t C_MUTED = 0x9D15, C_ACCENT = 0x36F5;
-static constexpr uint16_t C_WHITE = 0xFFFF, C_GREEN = 0x4FEA, C_ORANGE = 0xFD20, C_RED = 0xF986;
-static const char *THEME_NAMES[3] = {"MIDNIGHT", "VIOLET", "FOREST"};
+// C_WHITE is the "normal text" role, not a fixed colour: light themes flip it to
+// a dark ink so existing draw code keeps its contrast.
+static uint16_t C_WHITE = 0xFFFF;
+static constexpr uint16_t C_GREEN = 0x4FEA, C_ORANGE = 0xFD20, C_RED = 0xF986;
+static constexpr uint8_t THEME_COUNT = 7;
+static const char *THEME_NAMES[THEME_COUNT] = {"MIDNIGHT", "VIOLET", "FOREST", "EMBER", "OCEAN", "TERMINAL", "DAYLIGHT"};
 
 struct __attribute__((packed)) MessageBody { char nick[NICK_LEN]; uint8_t senderId[8]; char text[TEXT_LEN]; };
 struct __attribute__((packed)) WirePacket {
@@ -265,10 +273,15 @@ static void drawScreen();
 static bool isPrivateRoom() { return (roomId & 0x80000000UL) != 0; }
 
 static void applyTheme() {
-  switch (themeId % 3) {
-    case 1: C_BG=0x1083; C_PANEL=0x2128; C_PANEL2=0x31AF; C_MUTED=0xB5B6; C_ACCENT=0xD73F; break;
-    case 2: C_BG=0x0125; C_PANEL=0x0A48; C_PANEL2=0x12AB; C_MUTED=0x9D15; C_ACCENT=0x5F5A; break;
-    default: C_BG=0x0841; C_PANEL=0x10A3; C_PANEL2=0x18E5; C_MUTED=0x9D15; C_ACCENT=0x36F5; break;
+  const uint8_t t = themeId % THEME_COUNT;
+  switch (t) {
+    case 1: C_BG=0x1083; C_PANEL=0x2128; C_PANEL2=0x31AF; C_MUTED=0xB5B6; C_ACCENT=0xD73F; C_WHITE=0xFFFF; break; // VIOLET
+    case 2: C_BG=0x0125; C_PANEL=0x0A48; C_PANEL2=0x12AB; C_MUTED=0x9D15; C_ACCENT=0x5F5A; C_WHITE=0xFFFF; break; // FOREST
+    case 3: C_BG=0x2124; C_PANEL=0x39C7; C_PANEL2=0x52AA; C_MUTED=0xE6D5; C_ACCENT=0xFD20; C_WHITE=0xFFFF; break; // EMBER
+    case 4: C_BG=0x0882; C_PANEL=0x1145; C_PANEL2=0x1A08; C_MUTED=0x9E7F; C_ACCENT=0x2FE6; C_WHITE=0xFFFF; break; // OCEAN
+    case 5: C_BG=0x0000; C_PANEL=0x10A2; C_PANEL2=0x2124; C_MUTED=0x8C71; C_ACCENT=0xF800; C_WHITE=0xFFFF; break; // TERMINAL
+    case 6: C_BG=0xFFDE; C_PANEL=0xFFFF; C_PANEL2=0xE71C; C_MUTED=0x630C; C_ACCENT=0x02A8; C_WHITE=0x0000; break; // DAYLIGHT (light)
+    default: C_BG=0x0841; C_PANEL=0x10A3; C_PANEL2=0x18E5; C_MUTED=0x9D15; C_ACCENT=0x36F5; C_WHITE=0xFFFF; break; // MIDNIGHT
   }
 }
 
@@ -447,6 +460,31 @@ static void handlePicker(const Keyboard_Class::KeysState &s,bool language){
   drawScreen();
 }
 
+static void drawAbout() {
+  canvas.fillScreen(C_BG); canvas.fillRect(0,0,240,27,C_PANEL); canvas.fillRect(0,26,240,1,C_ACCENT);
+  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(8,5); printUtf8("POCKETCHAT");
+  canvas.setTextColor(C_WHITE,C_PANEL); canvas.setCursor(8,17); printfUtf8("v%s  /  %s", POCKETCHAT_VERSION, tr("ABOUT"));
+
+  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,33); printUtf8(tr("Author"));
+  canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,44); printUtf8(POCKETCHAT_AUTHOR);
+  canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,55); printUtf8(POCKETCHAT_REPO);
+
+  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,71); printUtf8(tr("Built with PlatformIO and M5Cardputer"));
+  canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,84); printUtf8("MIT License");
+
+  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,99); printUtf8(tr("Works on Cardputer-Adv and Cardputer"));
+
+  // The classic Cardputer is supported by the same build but has not been run.
+  canvas.fillRoundRect(6,109,228,20,5,C_PANEL2);
+  canvas.setTextColor(C_ORANGE,C_PANEL2); canvas.setCursor(12,112); printUtf8(tr("Cardputer (classic) is UNTESTED"));
+  canvas.setTextColor(C_MUTED,C_PANEL2); canvas.setCursor(12,121); printUtf8(tr("Adv build tested; keyboard layout may differ"));
+  canvas.pushSprite(0,0);
+}
+
+static void handleAboutKeys(const Keyboard_Class::KeysState &s) {
+  if (s.tab || s.enter) { screenMode=MODE_SETTINGS; drawScreen(); }
+}
+
 static void drawSettings() {
   canvas.fillScreen(C_BG); canvas.fillRect(0,0,240,27,C_PANEL); canvas.fillRect(0,26,240,1,C_ACCENT);
   canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(8,5); printUtf8("POCKETCHAT");
@@ -455,7 +493,7 @@ static void drawSettings() {
   canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(113,32); printUtf8(isPrivateRoom()?"PRIVATE":roomName());
   canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,45); printUtf8("2 CREATE PRIVATE ROOM");
   canvas.setCursor(10,58); printUtf8("3 JOIN WITH INVITE CODE");
-  canvas.setCursor(10,71); printUtf8("4 THEME"); canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(83,71); printUtf8(THEME_NAMES[themeId%3]);
+  canvas.setCursor(10,71); printUtf8("4 THEME"); canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(83,71); printUtf8(THEME_NAMES[themeId%THEME_COUNT]);
   canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,84); printUtf8("5 CHANGE NICK");
   canvas.setCursor(10,97); printUtf8("6 SOUND"); canvas.setTextColor(soundOn?C_GREEN:C_MUTED,C_BG); canvas.setCursor(83,97); printUtf8(soundOn?"ON":"OFF");
   canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,110); printUtf8("7 NETWORK");
@@ -463,7 +501,7 @@ static void drawSettings() {
 #if POCKETCHAT_ADMIN
   canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,123); printUtf8("8 ADMIN PANEL");
 #else
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(10,123);printUtf8("8 LANGUAGE  9 KEYBOARD");
+  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(10,123);printUtf8("8 LANG  9 KEYS  0");
 #endif
   canvas.pushSprite(0,0);
 }
@@ -570,7 +608,7 @@ static void drawChat() {
   int end=total-scrollBack; int start=end>VISIBLE_MESSAGES?end-VISIBLE_MESSAGES:0;
   int y=32;
   for(int j=start;j<end;j++){
-    HistoryMessage &m=history[indexes[j]]; uint16_t card=m.adminNotice?0x6200:(m.mine?(themeId==1?0x290B:0x1050):C_PANEL);
+    HistoryMessage &m=history[indexes[j]]; uint16_t card=m.adminNotice?0x6200:(m.mine?(themeId%THEME_COUNT==1?0x290B:(themeId%THEME_COUNT==6?0xCFF3:0x1050)):C_PANEL);
     canvas.fillRoundRect(6,y,228,27,5,card); if(m.adminNotice)canvas.drawRoundRect(6,y,228,27,5,C_ORANGE); canvas.setTextColor(m.adminNotice?C_ORANGE:(m.mine?C_ACCENT:nickColor(m.nick)),card); canvas.setCursor(12,y+2);
     char shownNick[16];snprintf(shownNick,sizeof(shownNick),"%.15s",m.adminNotice?"SIGNED ADMIN":m.nick);printUtf8(shownNick);
     canvas.setTextColor(C_WHITE,card);canvas.setCursor(12,y+11);char line1[80],line2[80];size_t chars=utf8Count(m.text);utf8CopyChars(m.text,0,36,line1,sizeof(line1));printUtf8(line1);
@@ -586,6 +624,7 @@ static void drawChat() {
 static void drawScreen(){
   switch(screenMode){case MODE_SETTINGS:drawSettings();break;case MODE_LANGUAGE_PICK:drawPicker(true);break;case MODE_KEYBOARD_PICK:drawPicker(false);break;case MODE_NICK:drawNickScreen();break;case MODE_CREATE_CODE:drawCodeCreated();break;case MODE_JOIN_CODE:drawCodeJoin();break;case MODE_NETWORK:drawNetworkSettings();break;case MODE_WIFI_SETUP:drawWifiSetup();break;case MODE_WIFI_SCAN:drawWifiScan();break;
 #if POCKETCHAT_ADMIN
+  case MODE_ABOUT:drawAbout();break;
   case MODE_ADMIN_USERS:drawAdminUsers();break;
   case MODE_ADMIN_PANEL:drawAdminPanel();break;
 #endif
@@ -1159,10 +1198,11 @@ static void handleSettings(const Keyboard_Class::KeysState &s){
     if(c=='1'){uint8_t next=!isPrivateRoom()?(roomId+1)%PUBLIC_ROOM_COUNT:0;changePublicRoom(next);screenMode=MODE_SETTINGS;}
     else if(c=='2')beginCreate();
     else if(c=='3')beginJoin();
-    else if(c=='4'){themeId=(themeId+1)%3;prefs.putUChar("theme",themeId);applyTheme();}
+    else if(c=='4'){themeId=(themeId+1)%THEME_COUNT;prefs.putUChar("theme",themeId);applyTheme();}
     else if(c=='5'){beginNickEdit(false);return;}
     else if(c=='6'){soundOn=!soundOn;prefs.putBool("sound",soundOn);if(soundOn)M5Cardputer.Speaker.tone(1500,35);}
     else if(c=='7'){networkNotice[0]='\0';screenMode=MODE_NETWORK;}
+    else if(c=='0'){screenMode=MODE_ABOUT;return;}
 #if !POCKETCHAT_ADMIN
     else if(c=='8'){languageSelection=languageId;screenMode=MODE_LANGUAGE_PICK;return;}
     else if(c=='9'){keyboardSelection=keyboardLayoutId;screenMode=MODE_KEYBOARD_PICK;return;}
@@ -1237,13 +1277,20 @@ void setup(){
   // M5Cardputer.begin() already puts the panel in landscape (rotation 1 for this
   // board). Setting rotation again rotates a second time and the UI comes up
   // portrait with the sprite clipped, so the rotation is not set here.
-  auto cfg=M5.config();M5Cardputer.begin(cfg,true);M5Cardputer.Display.setBrightness(150);
+  auto cfg=M5.config();
+  M5Cardputer.begin(cfg,true);M5Cardputer.Display.setBrightness(150);
+  // M5Unified detects the board itself; the keyboard driver follows that choice.
+  // Recorded so a bug report shows which model actually ran.
+  Serial.print("[PocketChat] board=");
+  Serial.print((int)M5.getBoard());
+  Serial.print(" adv=");
+  Serial.println(M5.getBoard()==m5::board_t::board_M5CardputerADV?1:0);
   canvas.setColorDepth(16);canvas.createSprite(240,135);canvas.setTextFont(1);canvas.setTextSize(1);canvas.setTextWrap(false);
   prefs.begin("pchat",false);if(prefs.getBytesLength("devid")==sizeof(deviceId))prefs.getBytes("devid",deviceId,sizeof(deviceId));else{esp_fill_random(deviceId,sizeof(deviceId));uint8_t any=0;for(uint8_t b:deviceId)any|=b;if(!any)deviceId[7]=1;prefs.putBytes("devid",deviceId,sizeof(deviceId));}String stored=prefs.getString("nick","");snprintf(nickname,sizeof(nickname),"%s",stored.c_str());
   String ssid=prefs.getString("ssid","");String pass=prefs.getString("pass","");snprintf(wifiSsid,sizeof(wifiSsid),"%s",ssid.c_str());snprintf(wifiPass,sizeof(wifiPass),"%s",pass.c_str());
   if(wifiSsid[0])storeSavedPassword(wifiSsid,wifiPass);
   transportWifi=prefs.getBool("wifi",false);
-  themeId=prefs.getUChar("theme",0)%3;soundOn=prefs.getBool("sound",false);languageId=prefs.getUChar("lang",LANG_EN)%LANG_COUNT;languageSelection=languageId;keyboardLayoutId=prefs.getUChar("kbd",0)%5;keyboardSelection=keyboardLayoutId;applyTheme();
+  themeId=prefs.getUChar("theme",0)%THEME_COUNT;soundOn=prefs.getBool("sound",false);languageId=prefs.getUChar("lang",LANG_EN)%LANG_COUNT;languageSelection=languageId;keyboardLayoutId=prefs.getUChar("kbd",0)%5;keyboardSelection=keyboardLayoutId;applyTheme();
   uint32_t storedRoom=prefs.getUInt("room",0);String storedCode=prefs.getString("pcode","");
   char normalized[CODE_LEN+1];uint32_t checkId;uint8_t key[32];
   if((storedRoom&0x80000000UL)&&normalizeCode(storedCode.c_str(),normalized)&&deriveRoomKey(normalized,&checkId,key)&&checkId==storedRoom){roomId=storedRoom;snprintf(privateCode,sizeof(privateCode),"%s",normalized);memcpy(privateKey,key,32);hasPrivateKey=true;}
@@ -1299,6 +1346,7 @@ void loop(){
     else if(screenMode==MODE_LANGUAGE_PICK)handlePicker(s,true);
     else if(screenMode==MODE_KEYBOARD_PICK)handlePicker(s,false);
     else if(screenMode==MODE_SETTINGS)handleSettings(s);
+    else if(screenMode==MODE_ABOUT)handleAboutKeys(s);
     else if(screenMode==MODE_NETWORK)handleNetworkKeys(s);
     else if(screenMode==MODE_WIFI_SETUP)handleWifiSetupKeys(s);
     else if(screenMode==MODE_WIFI_SCAN)handleWifiScanKeys(s);
