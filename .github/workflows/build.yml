@@ -14,15 +14,10 @@ on:
       - "scripts/**"
       - "platformio.ini"
       - ".github/workflows/build.yml"
+  # No path filter here on purpose: "cardputer-adv (app-only)" is a required
+  # status check on main, so every PR must publish it or the merge is blocked.
+  # The build is cheap and the guard step is the point of running it anyway.
   pull_request:
-    paths:
-      - "src/**"
-      - "include/**"
-      - "lib/**"
-      - "release/**"
-      - "scripts/**"
-      - "platformio.ini"
-      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
