@@ -2,7 +2,7 @@
 
 **This is a beta.** It adds LoRa — PocketChat now talks over the optional **M5Stack Cap LoRa-1262**, long range, no router, no access point — and it has never carried a frame between two devices.
 
-Why it is a beta, what exactly is unverified, and what makes a useful report: [docs/BETA.md](https://github.com/Jacobikson/PocketChat/blob/main/docs/BETA.md). Reports go to [Discussions](https://github.com/Jacobikson/PocketChat/discussions) — a relative link in release notes points nowhere, so every link here is absolute.
+Why it is a beta, what exactly is unverified, and what makes a useful report: [docs/BETA.md](https://github.com/Jacobikson/PocketChat/blob/main/docs/BETA.md). Reports go to [Discussions](https://github.com/Jacobikson/PocketChat/discussions), or to Issues with the bug template.
 
 If you want the last build confirmed on hardware, use **2.4.0**.
 
