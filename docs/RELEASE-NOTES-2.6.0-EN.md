@@ -63,13 +63,13 @@ Not verified: that the SX1262 initialises on a real cap, that the antenna switch
 | Size | 1,125,440 bytes |
 | SHA-256 | `5e03ba34313d8d039dd6736eba902efeb84067c2ca7b7a3f5e04a3a455c10cd3` |
 
-Built and validated by CI (participant boundary check, app-only ESP32-S3 image check, checksum and validation hash in `esptool image-info`). The bytes were checked directly for the LoRa strings (`EU868`, `US915`, `LoRa cap not detected`, the queue format) and for `2.6.0`.
+Built and validated by CI (participant boundary check, app-only ESP32-S3 image check, checksum and validation hash in `esptool image-info`). The bytes were checked directly for the LoRa strings (`EU868`, `US915`, `LoRa cap not detected`, the queue format), for `2.6.0-beta.1` and for the `BETA` marker.
 
 **Not flashed, and LoRa has never carried a frame between two devices.**
 
-## Unchanged
+## Unchanged, and no better verified than before
 
-Text entry, the seven themes, the About screen, landscape orientation, history scrolling with **Fn** + `;` / `.`, ESP-NOW and Wi-Fi LAN chat, private rooms and file transfer all behave as in 2.5.0.
+The code of the other transports is untouched by this release, but "untouched" is not "tested". Text entry, landscape orientation and general navigation were confirmed on hardware **in 2.4.0**, and nothing since has been flashed. The seven themes, the About screen, the classic Cardputer, two-device ESP-NOW and Wi-Fi LAN chat, private rooms, file transfer and the full language/keyboard matrix remain unverified. `STATUS.md` keeps the list.
 
 ## Licence
 
