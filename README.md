@@ -15,6 +15,12 @@ PocketChat is a standalone peer-to-peer chat app for the **M5Stack Cardputer** �
 - Wi-Fi file transfer: browse microSD folders, send one file at a time, receiver PIN, preserved subfolder paths, and SHA-256 integrity check.
 - Idle power saving: the backlight turns off after 60 seconds; press any key to wake it.
 
+## Screens
+
+![About screen in four languages and three themes](docs/img/about-2.5.0.png)
+
+The About screen, in English/Polish/German and the Midnight, Daylight and Ember themes. This is a **layout rendering** produced from the same coordinates and palette the firmware uses — not a photograph of the device. The real panel is 240×135.
+
 ## Hardware and transfer notes
 
 - Target: M5Stack Cardputer and Cardputer-Adv (ESP32-S3). Both are driven by the same `cardputer-adv` build: the pinned `M5Cardputer` library picks its keyboard driver at runtime from `M5.getBoard()` — an IO-matrix keyboard on the classic model, a TCA8418 on the Adv — so no separate image is needed.
