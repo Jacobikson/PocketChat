@@ -39,7 +39,7 @@ The About screen, in English/Polish/German and the Midnight, Daylight and Ember 
 
 ## Repository status
 
-Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image (1,125,376 bytes, SHA-256 `1f65dfc0…6bf9`) that passes ESP32-S3 validation. Rebuild and recommit it after any source change with the **Refresh release artifacts** workflow. Tested on physical hardware: the 2.4.0 image was flashed to a Cardputer-Adv and driven through the interface, chat and text entry, including the `w`/`s`/`j`/`k` and orientation fixes. The 2.5.0 additions — About screen and the new themes — have **not** been run on hardware yet, and the classic Cardputer has not been run at all. See [STATUS.md](STATUS.md) for the exact scope of what was exercised.
+Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image (1,125,440 bytes, SHA-256 `5e03ba34…0cd3`) that passes ESP32-S3 validation and reports `v2.6.0-beta.1` on the About screen. Rebuild and recommit it after any source change with the **Refresh release artifacts** workflow. Tested on physical hardware: the 2.4.0 image was flashed to a Cardputer-Adv and driven through the interface, chat and text entry, including the `w`/`s`/`j`/`k` and orientation fixes. The 2.5.0 additions — About screen and the new themes — have **not** been run on hardware yet, and the classic Cardputer has not been run at all. See [STATUS.md](STATUS.md) for the exact scope of what was exercised.
 
 PocketChat is written by **Jacobikson**. MIT licensed, © 2026.
 

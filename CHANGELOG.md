@@ -9,7 +9,7 @@
 - **Antenna switch** on P0 of the PI4IOE5V6408 expander at 0x43 is raised before the SX1262 is initialised. Without it the cap receives nothing.
 - **File transfer is refused in LoRa mode** and the screen says why, rather than starting a transfer that cannot finish.
 
-Image: 1,125,376 bytes, SHA-256 `1f65dfc0d0383f62267aa4f7738f397d723dd0d57280843cb7857b28af016bf9`.
+Image: 1,125,440 bytes, SHA-256 `5e03ba34313d8d039dd6736eba902efeb84067c2ca7b7a3f5e04a3a455c10cd3`. Reports `v2.6.0-beta.1` on the About screen.
 
 ### Beta
 
