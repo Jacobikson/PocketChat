@@ -85,7 +85,23 @@ jobs:
         run: bash scripts/check-participant-build.sh
 
       - name: Build the participant target
-        run: pio run -e cardputer-adv
+        run: |
+          set +e
+          pio run -e cardputer-adv 2>&1 | tee build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Surface compiler errors as annotations: these are readable through
+            # the checks API even when job logs are not downloadable.
+            grep -E "error:|Error|undefined reference" build.log | head -25 | while IFS= read -r line; do
+              esc=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g; s/\n/%0A/g')
+              echo "::error title=compiler::$esc"
+            done
+            tail -40 build.log | while IFS= read -r line; do
+              esc=$(printf '%s' "$line" | sed 's/%/%25/g; s/\r/%0D/g')
+              echo "::error title=tail::$esc"
+            done
+          fi
+          exit "$status"
 
       - name: Validate the app-only image
         run: |
