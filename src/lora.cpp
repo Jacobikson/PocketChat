@@ -227,7 +227,12 @@ void poll(void (*onFrame)(const uint8_t *data, size_t len)) {
   }
 
   if (st.transmitting) {
-    if (!radio.getPacketSent()) return;
+    // RadioLib 6.x has no getPacketSent(); startTransmit() returns as soon as
+    // the packet is handed to the modem. The TX_DONE IRQ is the completion
+    // signal, and reading the IRQ status clears it.
+    const uint16_t irq = radio.getIrqStatus();
+    if (!(irq & RADIOLIB_SX126X_IRQ_TX_DONE)) return;
+    radio.clearIrqStatus(RADIOLIB_SX126X_IRQ_TX_DONE);
     radio.finishTransmit();
     st.transmitting = false;
     radio.startReceive();

@@ -106,7 +106,6 @@ uint8_t scrollBack = 0;
 ScreenMode screenMode = MODE_CHAT;
 bool firstNickSetup = false, hasPrivateKey = false;
 bool radioReady = false, soundOn = false, peerSeen = false, cursorOn = true;
-bool transportWifi = false, wifiStarted = false, udpReady = false, networkConfigActive = false;
 // Three transports, mutually exclusive: the mode is chosen in settings and the
 // device restarts. transportWifi stays as a derived flag because the file
 // already asks "am I on the LAN?" in about twenty places.
