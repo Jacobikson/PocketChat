@@ -417,13 +417,6 @@ static void drawCodeJoin() {
 static void drawNetworkSettings() {
   canvas.fillScreen(C_BG);canvas.fillRect(0,0,240,27,C_PANEL);canvas.fillRect(0,26,240,1,C_ACCENT);
   canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8("POCKETCHAT / NETWORK");
-  canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);printUtf8(transportWifi?"MODE: WI-FI LAN":"MODE: ESP-NOW");
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,37);printUtf8("1  Use ESP-NOW (no router)");
-  canvas.setCursor(12,53);printUtf8("2  Use Wi-Fi on the same LAN");
-  canvas.setCursor(12,69);printUtf8("3  Scan and choose a network");
-  canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(12,89);printfUtf8("SSID: %.24s",wifiSsid[0]?wifiSsid:"(not set)");
-  canvas.setTextColor(transportWifi&&radioReady?C_GREEN:C_ORANGE,C_BG);canvas.setCursor(12,105);
-  if(!transportWifi)printUtf8("ESP-NOW ready; radio channel 6");
   canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);
   printUtf8(transportLora()?"MODE: LORA":(transportWifi?"MODE: WI-FI LAN":"MODE: ESP-NOW"));
   canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,37);printUtf8("1  ESP-NOW (no router)");
@@ -1259,7 +1252,6 @@ static void handleCommand(){
     else if(strncmp(inputLine,"/announce ",10)==0&&inputLine[10]){if(!sendAdminAnnouncement(inputLine+10))addMessage("SYSTEM","Announcement failed; join room and check radio",false);}
 #endif
     else addMessage("SYSTEM","Unknown command. Try /help",false);
-  }else{if(sendMessage(inputLine))addMessage((POCKETCHAT_ADMIN&&adminActive)?"ADMIN":nickname,inputLine,true);else addMessage("SYSTEM","Radio send failed",false);}
   }else{
     const bool queued=sendMessage(inputLine);
     if(queued){
