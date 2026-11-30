@@ -76,6 +76,10 @@ jobs:
           cat release/SHA256SUMS.txt
 
       - name: Commit and push
+        env:
+          # Explicit token: relying on the checkout credential can leave the remote
+          # without usable auth when the workflow runs from a merge commit.
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           git config user.name "github-actions[bot]"
@@ -101,6 +105,7 @@ jobs:
           git add release/PocketChat-Cardputer-ADV.bin release/SHA256SUMS.txt
           git commit -F commit-msg.txt
           rm -f commit-msg.txt
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push origin HEAD:main
 
           echo "::notice title=Release image refreshed::release/ now matches a build of ${OLD}."
