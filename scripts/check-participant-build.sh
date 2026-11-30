@@ -65,9 +65,34 @@ REQUIRED=(
   sendAdminKeyEnvelope
 )
 
+# Every tr("...") key must exist in the translation table. When a label is
+# reworded, an unchanged call site silently falls back to English for the other
+# four languages — the screen still renders, so nothing looks broken in English.
+MISSING_KEYS=""
+if command -v python3 >/dev/null 2>&1; then
+  MISSING_KEYS=$(python3 - "$SRC" "$(dirname "$SRC")/i18n.h" <<'PYEOF'
+import re, sys
+main_src, i18n = sys.argv[1], sys.argv[2]
+keys = set(re.findall(r'\{"([^"]*)"', open(i18n, encoding="utf-8").read()))
+used = set(re.findall(r'tr\("([^"]*)"\)', open(main_src, encoding="utf-8").read()))
+missing = sorted(u for u in used if u not in keys)
+for m in missing:
+    print(m)
+PYEOF
+  )
+fi
+
 fail=0
 
 echo "Participant build (POCKETCHAT_ADMIN=0) — checking what is compiled in"
+
+if [ -n "$MISSING_KEYS" ]; then
+  while IFS= read -r key; do
+    [ -n "$key" ] || continue
+    echo "FAIL: tr(\"$key\") has no entry in i18n.h — it renders as English in all five languages" >&2
+  done <<< "$MISSING_KEYS"
+  fail=1
+fi
 
 for call in "${PARTICIPANT_CALLS[@]}"; do
   if ! grep -qF "$call" "$OUT"; then
