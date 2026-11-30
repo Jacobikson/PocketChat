@@ -38,7 +38,7 @@ Not verified — this is what the beta is for:
 
 ## How to report
 
-Reports go to **Discussions → Beta reports** (tab on the repository). A bug report via Issues also works if the problem is clearly a defect.
+Reports go to **Discussions** (tab on the repository), in the pinned beta thread. A bug report via Issues also works if the problem is clearly a defect — the template asks for the transport and the serial log.
 
 What makes a report actionable, in order of value:
 
@@ -76,4 +76,4 @@ No date is promised. A stable release that repeats the beta's untested claims wo
 
 | Version | Focus | Outcome |
 | --- | --- | --- |
-| `2.6.0-beta.1` | LoRa transport, plus the unflashed 2.5.0 features | Open |
+| `2.6.0-beta.1` | LoRa transport, plus the unflashed 2.5.0 features | Open — published as a pre-release, 1,125,440 bytes |
