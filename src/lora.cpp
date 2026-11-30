@@ -232,7 +232,8 @@ void poll(void (*onFrame)(const uint8_t *data, size_t len)) {
     // signal, and reading the IRQ status clears it.
     const uint16_t irq = radio.getIrqStatus();
     if (!(irq & RADIOLIB_SX126X_IRQ_TX_DONE)) return;
-    radio.clearIrqStatus(RADIOLIB_SX126X_IRQ_TX_DONE);
+    // finishTransmit() clears the IRQ lines; clearIrqStatus() is protected in
+    // SX126x and must not be called from here.
     radio.finishTransmit();
     st.transmitting = false;
     radio.startReceive();

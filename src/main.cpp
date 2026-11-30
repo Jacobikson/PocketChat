@@ -1140,9 +1140,6 @@ static void saveWifiCredentials(){
   prefs.putBool("wifi",true);networkNotice[0]='\0';delay(150);ESP.restart();
 }
 
-static void restartWithTransport(bool useWifi){
-  if(useWifi&&!wifiSsid[0]){startNetworkScan();return;}
-  prefs.putBool("wifi",useWifi);snprintf(networkNotice,sizeof(networkNotice),"Restarting with new mode...");drawScreen();delay(200);ESP.restart();
 static void restartWithTransport(Transport mode){
   if(mode==TRANSPORT_WIFI&&!wifiSsid[0]){startNetworkScan();return;}
   prefs.putUChar("xport",(uint8_t)mode);
@@ -1154,7 +1151,6 @@ static void restartWithTransport(Transport mode){
 
 static void handleNetworkKeys(const Keyboard_Class::KeysState &s){
   if(s.tab){networkNotice[0]='\0';if(networkConfigActive)resumePriorTransport();screenMode=MODE_SETTINGS;drawScreen();return;}
-  for(char c:s.word){if(c=='1')restartWithTransport(false);else if(c=='2')restartWithTransport(true);else if(c=='3')startNetworkScan();}
   for(char c:s.word){
     if(c=='1')restartWithTransport(TRANSPORT_ESPNOW);
     else if(c=='2')restartWithTransport(TRANSPORT_WIFI);
