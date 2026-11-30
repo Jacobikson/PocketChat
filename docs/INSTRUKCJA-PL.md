@@ -4,7 +4,9 @@ PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer** (klasyczny
 
 > **Uwaga:** całość była rozwijana i sprawdzana wyłącznie na **Cardputerze-Adv**. Klasyczny Cardputer jest obsługiwany przez ten sam obraz, ale **nie został przetestowany** — nie było takiego urządzenia pod ręką.
 
-Ten dokument opisuje **aplikację uczestnika**. [English README](../README.md) · [README po polsku](../README_PL.md) · [Publikacja](../docs/PUBLISHING.md) · [Historia zmian](../CHANGELOG.md)
+> **Beta:** bieżące wydanie to `2.6.0-beta.1` — pre-release z LoRa, która nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami. Ostatni build potwierdzony na sprzęcie to `2.4.0`. Jak wygląda beta i co trzeba zrobić, żeby się skończyła: [BETA.md](BETA.md) (po angielsku).
+
+Ten dokument opisuje **aplikację uczestnika**. [English README](../README.md) · [README po polsku](../README_PL.md) · [Program beta](BETA.md) · [Publikacja](PUBLISHING.md) · [Historia zmian](../CHANGELOG.md)
 
 ## Instalacja
 
@@ -49,6 +51,8 @@ Aktualne skróty klawiszowe i podpowiedzi są widoczne na ekranie w danym widoku
 ## LoRa (Cap LoRa-1262)
 
 Moduł LoRa pozwala rozmawiać bez routera i bez sieci Wi-Fi, na dużo większym dystansie — kosztem tempa.
+
+**W becie 2.6.0-beta.1 ta sekcja opisuje funkcję, której nikt jeszcze nie uruchomił na dwóch urządzeniach.** Jeśli radio nie wystartuje, to jest właśnie miejsce, w którym warto zacząć — log z portu szeregowego i numer błędu z ostatniego akapitu tej sekcji mówią najwięcej.
 
 **Montaż.** Moduł wciska się na złącze EXT 2.54-14P z tyłu Cardputera-Adv. **Najpierw przykręć antenę, potem włączaj urządzenie** — nadawanie bez anteny może trwale uszkodzić moduł. Gorące wkładanie modułu nie jest przewidziane.
 
@@ -98,4 +102,6 @@ Uwagi:
 
 ## Zgłaszanie problemów
 
-Otwórz issue w repozytorium, podając wersję firmware, język, układ klawiatury, tryb połączenia i kroki do powtórzenia. Nie publikuj haseł Wi-Fi, kodów zaproszeń ani danych osobowych — szczegóły w [SECURITY.md](../SECURITY.md).
+**Wersja 2.6.0-beta.1 jest betą.** Jej jedyna nowość, LoRa, nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami — nikt nie widział, jak radio startuje na prawdziwej nakładce. Dlatego wydanie ma znaczek `BETA` na ekranie O programie i numer z przyrostkiem. Co jest sprawdzone, a co nie, i co zrobić, żeby beta stała się stabilna: [BETA.md](BETA.md) (po angielsku).
+
+Zgłoszenia z bety idą do **Discussions → Beta reports**. Issue też jest w porządku, jeśli to wyraźny błąd. Do zgłoszenia dołącz: wersję firmware, język, układ klawiatury, tryb połączenia, kroki do powtórzenia, a w trybie LoRa **log z portu szeregowego** (`[PocketChat]` i `[LoRa]`, monitor 115200) — bez niego nie da się ustalić, czy radio w ogóle wystartowało. Nie publikuj haseł Wi-Fi, kodów zaproszeń ani danych osobowych — szczegóły w [SECURITY.md](../SECURITY.md).
