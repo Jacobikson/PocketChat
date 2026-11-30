@@ -117,7 +117,7 @@ Not yet exercised, so not claimed:
 2. **Two LoRa devices** — the only way to close the LoRa feature. One cap is not enough: a second Cardputer with a cap, or any LoRa peer speaking the same framing.
 3. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
 4. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
-5. **Publishing the beta** — the `v2.6.0-beta.1` release needs its `.bin` and `SHA256SUMS.txt` attached by hand (`gh release upload` fails from CI with EOF) and published as a pre-release, so it does not become the repository's "Latest". `v2.4.0` and `v2.5.0` are published; the stale `v2.6.0` draft must be retagged, not renamed in place.
+5. **Publishing the beta** — the `v2.6.0-beta.1` draft exists, is marked pre-release, and carries the beta notes. It still needs `release/PocketChat-Cardputer-ADV.bin` and `release/SHA256SUMS.txt` attached by hand: `gh release upload` fails from here and from CI with EOF on `uploads.github.com`. Publishing it creates the tag at `main`'s tip. It must stay a pre-release — if it is published as a normal release it takes the "Latest" badge from `v2.5.0`.
 6. **Beta feedback channel** — GitHub Discussions is currently disabled on the repository and the integration cannot enable it; the maintainer must turn it on in Settings → General → Features, after which a "Beta reports" discussion is pinned.
 7. **Classic Cardputer confirmation** — see the section above; needs a unit.
 8. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.
