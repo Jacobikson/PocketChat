@@ -83,14 +83,6 @@ jobs:
           fi
           echo "firmware embeds version $VERSION"
 
-      - name: Probe — LoRa code present in the image
-        run: |
-          BIN=.pio/build/cardputer-adv/firmware.bin
-          for needle in "Cap LoRa" "LoRa cap not detected" "Queued" "EU868" "US915" "Change band"; do
-            if grep -qa "$needle" "$BIN"; then echo "::notice title=lora-hit::$needle"; else echo "::notice title=lora-miss::$needle"; fi
-          done
-          echo "::notice title=lora-size::$(stat -c %s "$BIN") bytes"
-
       - name: Refresh release/ from the build
         run: bash scripts/sync-release.sh
 
