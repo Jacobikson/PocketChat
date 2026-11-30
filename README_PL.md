@@ -7,6 +7,7 @@ PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer** — zarów
 ## Funkcje
 
 - Czat ESP-NOW oraz Wi-Fi LAN przez UDP broadcast; bez internetu i centralnego serwera.
+- **Czat LoRa** z opcjonalnym modułem [M5Stack Cap LoRa-1262](https://docs.m5stack.com/en/cap/Cap_LoRa-1262) (U214): duży zasięg, bez routera i bez punktu dostępu. Te same pokoje i ten sam format wiadomości. **Nieprzetestowane na sprzęcie** — szczegóły niżej.
 - Trzy pokoje publiczne (`OGOLNY 1–3`) i pokoje prywatne z kodem zaproszenia oraz szyfrowaniem AES-GCM.
 - Język interfejsu do wyboru: English (domyślny), Polski, Deutsch, Español, Français.
 - Układ wejścia do wyboru: US QWERTY, PL Programisty, DE QWERTZ, ES QWERTY, FR AZERTY. Przytrzymaj **Fn** i naciśnij literę, aby użyć warstwy znaków diakrytycznych opisanej w instrukcji.
@@ -17,7 +18,11 @@ PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer** — zarów
 
 ## Sprzęt i transfer
 
+- Opcjonalny moduł LoRa: Cap LoRa-1262 (SX1262). Wykorzystuje te same piny SPI co gniazdo microSD (SCK/MOSI/MISO 40/14/39), ale ma własny CS na G5; karta SD zachowuje G12, więc oba urządzenia dzielą jedną magistralę. **W trybie LoRa transfer plików jest zablokowany** — ten tryb nie przeniesie pliku, a jasna odmowa jest lepsza niż transfer, który nigdy się nie kończy.
 - M5Stack Cardputer oraz Cardputer-Adv (ESP32-S3). Oba modele obsługuje ten sam build `cardputer-adv`: biblioteka `M5Cardputer` wybiera sterownik klawiatury w czasie działania na podstawie `M5.getBoard()` — macierz IO na klasycznym, TCA8418 na Adv — więc osobny obraz nie jest potrzebny.
+- **LoRa nie jest sprawdzona na sprzęcie.** Dostępny był jeden moduł i żadne drugie urządzenie LoRa, więc żadna ramka nie przyszła od drugiej strony. Sprawdzone: sterownik kompiluje się z przypiętym RadioLib 6.6.0, transport jest osiągalny w wersji uczestnika, a zbudowany obraz zawiera napisy pasm, kolejki i braku modułu. **Nie** sprawdzono: czy SX1262 wstaje na prawdziwym module, czy przełącznik anteny jest poprawnie załączany i czy dwa urządzenia wymienią wiadomość.
+- LoRa to pasmo z limitem czasu nadawania. EU868 pozwala na **1%**, więc jedna wiadomość to około 130 ms czasu antenowego przy SF9, a radio wyśle kilka na minutę — to nie jest czat w czasie rzeczywistym. PocketChat liczy czas antenowy każdej ramki, rezerwuje go w ruchomym budżecie godzinnym i kolejkuje to, co się nie mieści; ekran czatu pokazuje głębokość kolejki i przewidywane oczekiwanie. Obecność jest spowolniona do jednej ramki na dziesięć minut z tego samego powodu.
+- Pasmo to wybór prawny, nie preferencja: EU868 (domyślne, 868,1 MHz, 14 dBm) albo US915. Wybór jest zapisywany w pamięci, a aktywne pasmo widać na ekranie. **Używanie EU868 poza Europą lub US915 w Europie jest odpowiedzialnością operatora.** Moduł ma też GNSS, którego PocketChat nie używa.
 - **Klasyczny Cardputer nie jest sprawdzony.** Sprzęt deweloperski to wyłącznie Cardputer-Adv. Ścieżka kodu istnieje i jest udokumentowana, ale nikt nie uruchomił jej na klasycznym modelu. Do czasu potwierdzenia traktuj go jako niewspierany; wykryta płytka jest wypisywana na porcie szeregowym przy starcie.
 - Czat Wi-Fi i transfer wymagają tej samej sieci LAN/podsieci oraz komunikacji między klientami dozwolonej przez router.
 - Transfer wymaga kart FAT32 w obu urządzeniach. `/files` pozwala przeglądać katalogi i wysyłać pojedyncze pliki do 4 GiB−1 bajt. TCP w LAN **nie jest szyfrowane end-to-end**; PIN odbiorcy nie zastępuje szyfrowania.

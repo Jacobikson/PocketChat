@@ -7,6 +7,7 @@ PocketChat is a standalone peer-to-peer chat app for the **M5Stack Cardputer** �
 ## Features
 
 - ESP-NOW chat and Wi-Fi LAN chat over UDP broadcast; no internet or central server required.
+- **LoRa chat** with the optional [M5Stack Cap LoRa-1262](https://docs.m5stack.com/en/cap/Cap_LoRa-1262) (U214): long range, no router, no access point. Same rooms and message format as the other modes. **Untested on hardware** — see below.
 - Three public rooms (`OGOLNY 1–3`) and invite-code private rooms with AES-GCM message encryption.
 - Selectable interface language: English (default), Polski, Deutsch, Español, Français.
 - Selectable input layout: US QWERTY, PL Programmer, DE QWERTZ, ES QWERTY, FR AZERTY. Hold **Fn** while pressing a letter for the regional accented-character layer; the app renders the supported glyphs.
@@ -23,7 +24,11 @@ The About screen, in English/Polish/German and the Midnight, Daylight and Ember 
 
 ## Hardware and transfer notes
 
+- Optional LoRa cap: Cap LoRa-1262 (SX1262). It takes the SPI pins the microSD slot already uses (SCK/MOSI/MISO 40/14/39), with its own chip select on G5; the SD slot keeps G12, so both share one bus. **In LoRa mode file transfer is refused** — the mode cannot carry a file, and saying so is better than a transfer that never finishes.
 - Target: M5Stack Cardputer and Cardputer-Adv (ESP32-S3). Both are driven by the same `cardputer-adv` build: the pinned `M5Cardputer` library picks its keyboard driver at runtime from `M5.getBoard()` — an IO-matrix keyboard on the classic model, a TCA8418 on the Adv — so no separate image is needed.
+- **LoRa is untested on hardware.** One cap was available and no second LoRa device, so no frame has been received from a peer. What *is* verified: the driver compiles against the pinned RadioLib 6.6.0, the transport is reachable in the participant build, and the built image contains the band, queue and absent-cap strings. What is **not** verified: that the SX1262 comes up on a real cap, that the antenna switch is energised correctly, and that two devices can exchange a message.
+- LoRa is a duty-cycle-limited band. EU868 allows **1%** transmission time, so a message carries roughly 130 ms of airtime at SF9 and the radio can send a handful per minute — not a real-time chat. PocketChat computes each frame's airtime, reserves it against a sliding-hour budget, and queues what does not fit; the chat screen shows the queue depth and the expected wait. Presence is slowed to one frame per ten minutes for the same reason.
+- The band is a legal choice, not a preference: EU868 (the default, 868.1 MHz, 14 dBm) or US915. It is stored in flash and the active band is shown on screen. **Using EU868 outside Europe, or US915 inside it, is the operator's responsibility.** The cap also supports GNSS, which PocketChat does not use.
 - **The classic Cardputer is untested.** Development hardware was a Cardputer-Adv only. The code path exists and is documented, but nobody has run it on the classic model. Treat it as unsupported until someone confirms it; the board actually detected is printed at boot on the serial port.
 - Wi-Fi chat and file transfer need all devices on the same LAN/subnet, with client-to-client traffic allowed by the router.
 - File transfer requires FAT32 microSD cards on both devices. `/files` navigates directories; transfers are single-file only, up to 4 GiB−1 byte. TCP transfers are **not end-to-end encrypted**. The receiver PIN is an acceptance check, not encryption.

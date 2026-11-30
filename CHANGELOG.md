@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.6.0 — LoRa transport
+
+- **LoRa chat** with the M5Stack Cap LoRa-1262 (SX1262, SKU U214), as a third transport next to ESP-NOW and Wi-Fi LAN. Chosen in Settings → Network → `4`, persisted, and applied at boot. The old `wifi` flag is kept in step so a downgrade still boots into the last mode.
+- **Duty-cycle accounting.** Every frame's airtime is computed from the spreading factor, bandwidth and coding rate, then reserved against a sliding-hour budget: 1% on EU868. A message that does not fit waits in a bounded FIFO instead of going out, and the chat screen shows the queue depth and the expected wait. Presence drops from 10 s to 10 min on LoRa, because a 10 s heartbeat would consume the entire budget by itself.
+- **Selectable band**, EU868 (default, 868.1 MHz, 14 dBm) or US915. Stored in flash; the active band is on screen. The default is the legal choice for Poland.
+- **Shared SPI bus.** The cap uses SCK/MOSI/MISO 40/14/39 — the microSD pins — with its own chip select on G5. One `SPIClass` serves both; the SD card keeps G12.
+- **Antenna switch** on P0 of the PI4IOE5V6408 expander at 0x43 is raised before the SX1262 is initialised. Without it the cap receives nothing.
+- **File transfer is refused in LoRa mode** and the screen says why, rather than starting a transfer that cannot finish.
+
+### Not verified
+
+LoRa has **not** been tested on hardware: one cap was available and no second LoRa device. The driver compiles against the pinned RadioLib 6.6.0, the transport is reachable in the participant build (a guard fails if it stops being dispatched), and the built image contains the band, queue and absent-cap strings. Whether the radio comes up on a real cap, whether the antenna switch is energised, and whether two devices can exchange a frame are all open. `STATUS.md` lists the specifics.
+
+### Fixed while building this
+
+- RadioLib is pinned to **6.6.0**, the version the M5Stack cap documentation targets. 7.x changed `startTransmit` to take a const buffer, and 6.x has no `getPacketSent()`; TX completion is the `TX_DONE` IRQ, read and then cleared by `finishTransmit()`.
+- `tcxoVoltage` is passed as 0: the cap has no TCXO, and asking the SX1262 to wait for one makes `begin()` time out.
+- `check-participant-build.sh` now collects angle-bracket includes from every source file, not just the entry point, so a new header does not break the guard.
+
 ## 2.5.0 — About, themes, classic Cardputer
 
 - **About screen** — Settings → `0`. Shows the author (Jacobikson), repository, version, MIT licence, and the hardware-support note. Translated into all five languages. Closes with TAB or ENTER.

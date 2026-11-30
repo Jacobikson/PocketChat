@@ -21,8 +21,12 @@ trap 'rm -f "$OUT"; rm -rf "$STUBS"' EXIT
 
 [ -f "$SRC" ] || { echo "FAIL: $SRC not found" >&2; exit 1; }
 
-# Empty headers let the preprocessor run without the ESP32 toolchain.
-grep -oP '#include\s*<\K[^>]+' "$SRC" | sort -u | while read -r h; do
+# Empty headers let the preprocessor run without the ESP32 toolchain. Local
+# headers are real files on disk, so only the angle-bracket includes are stubbed,
+# and those are collected from every source file, not just the entry point.
+{
+  grep -hoP '#include\s*<\K[^>]+' "$SRC" src/*.h src/*.cpp 2>/dev/null
+} | sort -u | while read -r h; do
   mkdir -p "$STUBS/$(dirname "$h")"
   : > "$STUBS/$h"
 done
@@ -56,6 +60,10 @@ PARTICIPANT_CALLS=(
   "case MODE_ABOUT:drawAbout();"
   "case MODE_SETTINGS:drawSettings();"
   "case MODE_NETWORK:drawNetworkSettings();"
+  # The LoRa transport is a participant feature; it must be dispatched in both
+  # the send path and the receive path or the mode ships as a dead end.
+  "return lora::enqueue(data,len);"
+  "lora::poll(onLoRaFrame);"
 )
 
 # Symbols that must still exist: verification of signed notices only.

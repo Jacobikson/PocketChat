@@ -72,6 +72,26 @@ The 2.5.0 image (1,098,608 bytes, `46d9aa5a…6a8b`) is built and validated but 
 - The About screen is reachable from Settings → `0` in the participant build, and the committed image contains its strings (`Jacobikson`, `MIT License`, the repository URL, `2.5.0`) — checked by reading the bytes, after an earlier build shipped without them
 - `scripts/check-participant-build.sh` now fails if any participant screen stops being dispatched
 
+### Not verified: LoRa
+
+The LoRa transport targets the M5Stack Cap LoRa-1262 (SX1262). One cap was available and there was no second LoRa device, so this is the least-tested feature in the repository.
+
+Verified by build and static inspection only:
+
+- `src/lora.cpp` compiles against the pinned RadioLib 6.6.0.
+- The transport is reachable in the participant build: `sendRawPacket` dispatches to `lora::enqueue`, `loop()` calls `lora::poll`. `check-participant-build.sh` fails if either call disappears.
+- The built image (1,125,376 bytes) contains `EU868`, `US915`, `Queued`, `Cap LoRa`, `LoRa cap not detected`, `Change band`.
+
+**Not** verified — anyone testing this should start here:
+
+- that the SX1262 initialises on a real cap at all (SPI wiring, BUSY handling, the `tcxoVoltage 0` choice);
+- that P0 of the PI4IOE5V6408 at 0x43 actually energises the antenna switch;
+- that two devices exchange a frame, and that the room filter and AES-GCM path behave as they do on the other transports;
+- that the duty-cycle accounting matches real airtime;
+- that the shared SPI bus survives SD and LoRa use in the same session (file transfer is refused in LoRa mode, but the SD card still mounts at boot).
+
+Two-device LoRa testing is added to the outstanding list below.
+
 ### Not verified: classic Cardputer
 
 The 2.5.0 work extends support to the classic (non-Adv) M5Stack Cardputer. It was developed **without access to that model**, so it is untested.
@@ -93,17 +113,18 @@ Not yet exercised, so not claimed:
 
 ## Outstanding
 
-1. **2.5.0 on hardware** — flash the new image and confirm the About screen and the seven themes, then record it here.
-2. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
-3. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
-4. **Publishing the release** — `v2.4.0` is a draft with no attachments and no tag. It needs the `.bin` and `SHA256SUMS.txt` uploaded, then `Publish release` to create the tag. The draft body still describes 2.4.0; it must be reissued as 2.5.0 once the new image is confirmed on hardware.
-5. **Classic Cardputer confirmation** — see the section above; needs a unit.
+1. **2.6.0 on hardware** — flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together.
+2. **Two LoRa devices** — the only way to close the LoRa feature. One cap is not enough: a second Cardputer with a cap, or any LoRa peer speaking the same framing.
+3. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
+4. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
+5. **Publishing the release** — `v2.4.0` is a draft with no attachments and no tag. It needs the `.bin` and `SHA256SUMS.txt` uploaded, then `Publish release` to create the tag. The draft body still describes 2.4.0; it must be reissued as 2.5.0 once the new image is confirmed on hardware.
+6. **Classic Cardputer confirmation** — see the section above; needs a unit.
 
 `main` is protected by a ruleset requiring `cardputer-adv (app-only)`, with no bypass actors. The 2.5.x workflows were adjusted for it: the build check runs on every pull request, and `refresh-release.yml` ships artifacts through a `release/refresh` pull request instead of pushing to `main`. This was silently broken before — every refresh run failed at the commit step.
 
-6. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.
-7. **Store publication** — M5Burner catalogue submission has not been made.
+7. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.
+8. **Store publication** — M5Burner catalogue submission has not been made.
 
 ## Not claimed
 
-Single-device testing has been done for 2.4.0; the 2.5.0 features, the classic Cardputer, the two-device features and the full language/keyboard matrix have not. Nothing has been published to the M5Burner or M5Launcher catalogues.
+Single-device testing has been done for 2.4.0 only. The 2.5.0 features, LoRa, the classic Cardputer, the two-device features and the full language/keyboard matrix have not been tested. Nothing has been published to the M5Burner or M5Launcher catalogues.
