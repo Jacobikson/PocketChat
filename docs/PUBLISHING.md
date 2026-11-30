@@ -2,6 +2,17 @@
 
 This guide covers publishing the **participant application** for M5Stack Cardputer-Adv. It describes the artifacts a release needs and how they are produced. It does not describe any other build.
 
+## After a refresh run
+
+`refresh-release.yml` builds the image and pushes it to the `release/refresh` branch, because `main` is protected and a bot cannot push to it. It then opens a pull request. Two things go wrong quietly, so check both:
+
+- **The pull request is a new one.** A run that "updates" an existing pull request and does not give you a new URL has probably rewritten a *merged* one. That happened once: a refresh reported success, the run was green, and the image never reached `main`.
+- **The image is the one you expect.** Read the version string out of the published bytes rather than trusting the job summary:
+
+```bash
+git show origin/release/refresh:release/PocketChat-Cardputer-ADV.bin | grep -ao '2\.6\.0[^"]*' | head -1
+```
+
 ## Beta releases
 
 A build that adds a feature nobody has run on hardware goes out as a **pre-release**, not a normal release. `docs/BETA.md` describes the programme in full; the procedure is:
