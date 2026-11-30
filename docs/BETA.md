@@ -16,7 +16,7 @@ Shipping that as a stable release would mean asking people to trust a claim the 
 | --- | --- |
 | Version | `2.6.0-beta.2` — shown as `v2.6.0-beta.2 / BETA` on the About screen |
 | Release type | GitHub **pre-release**. It does not show as "Latest". |
-| Binary | The same app-only `.bin`, 1,125,440 bytes, SHA-256 `5e03ba34…0cd3`. No separate beta hardware, no different file name. |
+| Binary | The same app-only `.bin`, 1,126,512 bytes, SHA-256 `b78b03d5…4445`. No separate beta hardware, no different file name. |
 | Content | Everything in 2.5.0, plus LoRa, plus the beta.2 text and interface work. The 2.5.0 features are also unflashed, so the beta covers all of it. |
 
 ## What beta.2 changed
