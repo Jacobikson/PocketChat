@@ -118,7 +118,14 @@ static const PocketChatTranslation POCKETCHAT_TRANSLATIONS[] = {
   {"Invite code: %s","Kod zaproszenia: %s","Einladungscode: %s","Código de invitación: %s","Code d'invitation : %s"},
   {"Open a private room to view its code","Otwórz pokój prywatny, by zobaczyć kod","Privaten Raum öffnen, um Code zu sehen","Abre sala privada para ver el código","Ouvrez le salon privé pour voir le code"},
   {"Private room key unavailable","Brak klucza pokoju","Raumschlüssel fehlt","Clave de sala no disponible","Clé du salon indisponible"},
-  {"Open the admin panel and join a room","Otwórz panel ADMIN i dołącz do pokoju","ADMIN-Panel öffnen und Raum beitreten","Abre panel ADMIN y únete a una sala","Ouvrez ADMIN et rejoignez un salon"}
+  {"Open the admin panel and join a room","Otwórz panel ADMIN i dołącz do pokoju","ADMIN-Panel öffnen und Raum beitreten","Abre panel ADMIN y únete a una sala","Ouvrez ADMIN et rejoignez un salon"},
+  {"ABOUT","O PROGRAMIE","ÜBER","ACERCA DE","À PROPOS"},
+  {"Author","Autor","Autor","Autor","Auteur"},
+  {"Built with PlatformIO and M5Cardputer","Zbudowano z PlatformIO i M5Cardputer","Erstellt mit PlatformIO und M5Cardputer","Creado con PlatformIO y M5Cardputer","Créé avec PlatformIO et M5Cardputer"},
+  {"Works on Cardputer-Adv and Cardputer","Działa na Cardputer-Adv i Cardputer","Läuft auf Cardputer-Adv und Cardputer","Funciona en Cardputer-Adv y Cardputer","Fonctionne sur Cardputer-Adv et Cardputer"},
+  {"Cardputer (classic) is UNTESTED","Cardputer (klasyczny) NIETESTOWANY","Cardputer (klassisch) UNGETESTET","Cardputer (clásico) SIN PROBAR","Cardputer (classique) NON TESTÉ"},
+  {"Adv build tested; keyboard layout may differ","Wersja Adv przetestowana; układ klawiszy może się różnić","Adv getestet; Tastaturlayout kann abweichen","Versión Adv probada; el teclado puede diferir","Version Adv testée ; clavier possiblement différent"},
+  {"TAB back","TAB wstecz","TAB zurück","TAB volver","TAB retour"}
 };
 
 static const char *pocketChatTranslate(uint8_t language,const char *english){
