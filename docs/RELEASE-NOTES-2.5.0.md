@@ -31,10 +31,14 @@ Ustawienia → `0`. Pokazuje autora (**Jacobikson**), adres repozytorium, wersj�
 | Pole | Wartość |
 | --- | --- |
 | Plik | `PocketChat-Cardputer-ADV.bin` (app-only) |
-| Rozmiar | 1 097 872 bajtów |
-| SHA-256 | `96d44c54b886a09230e186bb898c5aa8df3e48090b014d5561a59268fc3837cb` |
+| Rozmiar | 1 098 752 bajtów |
+| SHA-256 | `3f8151843b5dd8b027e919fa175e9d1b11f32fd1e4a6ccc145c88cf016173608` |
 
-Obraz zbudowany i zwalidowany przez CI (bramka aplikacji uczestnika, kontrola obrazu app-only ESP32-S3, suma i hash w `esptool image-info`). **Nie był jeszcze uruchamiany na sprzęcie** — ekran O programie i nowe motywy wymagają flashowania i potwierdzenia.
+Obraz zbudowany i zwalidowany przez CI (bramka aplikacji uczestnika, kontrola obrazu app-only ESP32-S3, suma i hash w `esptool image-info`). Sprawdzone w samych bajtach obrazu: zawiera napisy ekranu O programie (`Jacobikson`, `MIT License`, adres repozytorium, `2.5.0`).
+
+**Nie był jeszcze uruchamiany na sprzęcie** — ekran O programie i nowe motywy wymagają flashowania i potwierdzenia.
+
+> Wcześniejsze obrazy 2.5.0 miały ekran O programie nieosiągalny w wersji uczestnika (przypadek `MODE_ABOUT` wpadł do bloku administracyjnego) i ucinały część napisów. Ten obraz to naprawia; szczegóły w `CHANGELOG.md`.
 
 ## Bez zmian
 
