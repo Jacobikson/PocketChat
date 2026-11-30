@@ -14,6 +14,7 @@ on:
       - "lib/**"
       - "release/**"
       - "scripts/**"
+      - "tools/**"
       - "platformio.ini"
       - ".github/workflows/build.yml"
   # No path filter here on purpose: "cardputer-adv (app-only)" is a required
@@ -80,6 +81,15 @@ jobs:
 
       - name: Check participant build boundary
         run: bash scripts/check-participant-build.sh
+
+      - name: Check the text layer
+        run: |
+          # Accented letters are generated from the panel font and drawn by
+          # src/ui.h. Both have their own tests: a glyph that spills out of its
+          # cell, a mark drawn in the wrong colour, or a stale src/glyphs.h all
+          # pass a normal build and only show up on the screen.
+          bash tools/test_glyphs.sh
+          python3 tools/gen_glyphs.py --check
 
       - name: Build the participant target
         run: |

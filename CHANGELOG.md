@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.6.0-beta.2 — Polish letters and a redesigned interface
+
+- **Polish (and German, Spanish, French) letters now render.** The panel font has no glyphs above U+007E, so every accented character used to arrive as a box or a `?`. `src/glyphs.h` now carries 53 composed glyphs — `ĄąĆćĘęŁłŃńÓóŚśŹźŻż`, `ÄäÖöÜüß`, `ÁáÉéÍíÚúÑñÀàÈèÙùÂâÊêÎîÔôÛûÇç` — drawn by `drawAccentedGlyph()`: the base letter from the panel font plus its mark, positioned for the five-column cell. The mark is drawn in the colour of the surrounding text, which is what makes them legible on the light theme instead of a colour of their own.
+- **Typing them works too.** The keyboard layout follows the selected language (`defaultKeyboardForLanguage`), and an install from before that behaviour — where `kbd` was stored but never chosen — is corrected once, marked with `kbdset`. Without this a Polish user stayed on a US layout with no way to reach ą/ć/ę.
+- **Every screen redesigned** on one shared drawing layer, `src/ui.h`: a 240×135 grid with a 22 px header, a hairline, 12 px rows, aligned right-hand values, a footer hint line, and one dialog card (12, 14, 216×107) used by every dialog. Rewritten on it: chat, settings, network, about, files, file target and PIN, nickname, invite-code create and join, Wi-Fi setup and scan, and both pickers. Result: labels line up, long strings are ellipsised at a measured width instead of running off the panel, and the accent colour means "this is yours" everywhere.
+- **Seven settings rows fit** because the keys that carry no value (`8` language, `9` keyboard, `0` about) moved into the hint line — they stayed live, the footer just says where they are.
+- **About** now shows the version through a sized buffer, and the whole redesigned interface respects each of the seven themes via `palette()`.
+
+### Verifying the text layer
+
+Two host-side tools ship with the source, because these bugs only appear on a screen:
+
+- `tools/test_glyphs.cpp` (run by `tools/test_glyphs.sh`) asserts that all 53 glyphs exist, stay inside their five columns, are painted in the colour they were given, and advance exactly 6 px.
+- `tools/render_firmware.sh` compiles the real `main.cpp` and `lora.cpp` against `tools/stubs/`, calls the firmware's own `draw…()` functions, and writes one PNG per screen — including Polish variants — so a layout can be looked at without hardware.
+
+Both run in CI, together with `tools/gen_glyphs.py --check`, which fails if `src/glyphs.h` no longer matches the generator.
+
+### Not verified
+
+The redesigned interface and the accented glyphs have **not** been run on hardware. They are verified by the tests above, by a host compile of the real sources, and by looking at the rendered screens; the panel's own font and M5GFX's text colour handling are the only differences left between a render and the device.
+
 ## 2.6.0-beta.1 — LoRa transport (beta)
 
 - **LoRa chat** with the M5Stack Cap LoRa-1262 (SX1262, SKU U214), as a third transport next to ESP-NOW and Wi-Fi LAN. Chosen in Settings → Network → `4`, persisted, and applied at boot. The old `wifi` flag is kept in step so a downgrade still boots into the last mode.

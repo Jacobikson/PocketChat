@@ -66,7 +66,11 @@ A Cardputer-Adv was flashed with the 2.4.0 image (1,096,528 bytes, `b5aee8ae…b
 - Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
 - General interface navigation and room use
 
-The 2.6.0 code is published as **`2.6.0-beta.1`**, a pre-release — see `docs/BETA.md`. The image described below (1,125,440 bytes, `5e03ba34…0cd3`) was built from `main` after the version string changed and reports `v2.6.0-beta.1 / BETA` on the About screen. It has **not** been flashed, nor were the 2.5.0 features it contains (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
+The current code is **`2.6.0-beta.2`** — accented letters plus the redesigned interface on top of beta.1 — see `docs/BETA.md`. `2.6.0-beta.1` (1,125,440 bytes, `5e03ba34…0cd3`) is published as a pre-release and reports `v2.6.0-beta.1 / BETA` on the About screen. Neither has been flashed, nor were the 2.5.0 features (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
+
+- The text layer has host-side tests: `tools/test_glyphs.sh` checks that all 53 accented glyphs exist, fit the five-column cell, are drawn in the colour they were given, and advance 6 px; `tools/gen_glyphs.py --check` fails if `src/glyphs.h` drifts from its generator
+- Every screen can be rendered from the real `src/main.cpp` by `tools/render_firmware.sh` (a host g++ build against `tools/stubs/`), and the PNGs were inspected in English and Polish, in two themes
+- The real sources still pass `gcc -fsyntax-only` and `scripts/check-participant-build.sh`
 
 - Seven themes compile and the theme index is range-clamped
 - The About screen is reachable from Settings → `0` in the participant build, and the committed image contains its strings (`Jacobikson`, `MIT License`, the repository URL, the version string) — checked by reading the bytes, after an earlier build shipped without them

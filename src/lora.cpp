@@ -172,6 +172,13 @@ Region region() { return currentRegion; }
 
 uint32_t airtimeFor(size_t bytes) { return symbolsToUs(bytes); }
 
+uint16_t airtimeUsedPermille() {
+  if (st.airtimeLimitUs == 0) return 0;
+  const uint32_t used = st.airtimeUsedUs;
+  if (used >= st.airtimeLimitUs) return 1000;
+  return (uint16_t)((used * 1000UL) / st.airtimeLimitUs);
+}
+
 bool canSend(size_t bytes) { return budgetAllows(symbolsToUs(bytes)); }
 
 uint32_t msUntilSendable(size_t bytes) {
