@@ -45,6 +45,19 @@ FORBIDDEN=(
   POCKETCHAT_ADMIN_PRIVATE_SCALAR
 )
 
+# Participant-only screens. These exist for every user, so if one of them stops
+# being reachable from the participant build it is dead code that ships as an
+# unreachable screen. This caught MODE_ABOUT landing inside the admin block.
+# Each entry is an exact call that must appear in the preprocessed participant
+# source. Matching the call, not the bare name, matters: MODE_ABOUT still appears
+# in the enum and in the settings key handler even when drawScreen() never
+# dispatches to it, which is exactly the bug this guards against.
+PARTICIPANT_CALLS=(
+  "case MODE_ABOUT:drawAbout();"
+  "case MODE_SETTINGS:drawSettings();"
+  "case MODE_NETWORK:drawNetworkSettings();"
+)
+
 # Symbols that must still exist: verification of signed notices only.
 REQUIRED=(
   verifyAdminData
@@ -55,6 +68,13 @@ REQUIRED=(
 fail=0
 
 echo "Participant build (POCKETCHAT_ADMIN=0) — checking what is compiled in"
+
+for call in "${PARTICIPANT_CALLS[@]}"; do
+  if ! grep -qF "$call" "$OUT"; then
+    echo "FAIL: '$call' is missing from the participant build — that screen is unreachable in the participant build" >&2
+    fail=1
+  fi
+done
 for sym in "${FORBIDDEN[@]}"; do
   count=$(grep -c "$sym" "$OUT" || true)
   if [ "$count" != "0" ]; then

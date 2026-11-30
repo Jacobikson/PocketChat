@@ -29,7 +29,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v5
         with:
-          ref: main
+          # Build the ref this workflow was dispatched for, not blindly main.
+          # With a hard-coded main, a run started from a branch silently rebuilt
+          # and re-reported main, which made branch-level testing meaningless.
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
           # keep the token for gh; the push below rewrites the remote itself
           persist-credentials: false
@@ -66,6 +69,19 @@ jobs:
 
       - name: Build the participant target
         run: pio run -e cardputer-adv
+
+      - name: Confirm the image embeds this build
+        run: |
+          # A build that silently ignores the checked-out sources is the failure
+          # mode that let a screen ship as dead code. The version string is a
+          # cheap, direct witness that this source tree reached the compiler.
+          VERSION=$(sed -n 's/.*POCKETCHAT_VERSION = "\([^"]*\)".*/\1/p' src/main.cpp)
+          echo "source version: $VERSION"
+          if ! grep -qF "$VERSION" .pio/build/cardputer-adv/firmware.bin; then
+            echo "::error title=Stale build::firmware.bin does not contain the version string '$VERSION' from src/main.cpp"
+            exit 1
+          fi
+          echo "firmware embeds version $VERSION"
 
       - name: Refresh release/ from the build
         run: bash scripts/sync-release.sh

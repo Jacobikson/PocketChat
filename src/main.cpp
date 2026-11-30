@@ -623,8 +623,8 @@ static void drawChat() {
 
 static void drawScreen(){
   switch(screenMode){case MODE_SETTINGS:drawSettings();break;case MODE_LANGUAGE_PICK:drawPicker(true);break;case MODE_KEYBOARD_PICK:drawPicker(false);break;case MODE_NICK:drawNickScreen();break;case MODE_CREATE_CODE:drawCodeCreated();break;case MODE_JOIN_CODE:drawCodeJoin();break;case MODE_NETWORK:drawNetworkSettings();break;case MODE_WIFI_SETUP:drawWifiSetup();break;case MODE_WIFI_SCAN:drawWifiScan();break;
-#if POCKETCHAT_ADMIN
   case MODE_ABOUT:drawAbout();break;
+#if POCKETCHAT_ADMIN
   case MODE_ADMIN_USERS:drawAdminUsers();break;
   case MODE_ADMIN_PANEL:drawAdminPanel();break;
 #endif

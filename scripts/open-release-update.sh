@@ -7,6 +7,16 @@
 # Pushing a branch instead triggers build.yml, which publishes that check.
 set -euo pipefail
 
+# A run started from a branch validates the build but must not publish it: the
+# image would be built from sources that are not on main, and the pull request
+# would then carry an image main cannot reproduce.
+HEAD_SHA=$(git rev-parse HEAD)
+MAIN_SHA=$(git rev-parse origin/main 2>/dev/null || echo "")
+if [ -n "$MAIN_SHA" ] && [ "$HEAD_SHA" != "$MAIN_SHA" ] && [ "${ALLOW_NON_MAIN:-0}" != "1" ]; then
+  echo "::notice title=Validation only::HEAD ($(git rev-parse --short HEAD)) is not origin/main; the image was built and verified but not published. Re-run this workflow from main to publish."
+  exit 0
+fi
+
 if git diff --quiet -- release/; then
   echo "::notice title=Nothing to commit::release/ already matches a build of the current sources."
   exit 0
