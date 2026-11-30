@@ -482,7 +482,7 @@ static void drawAbout() {
 }
 
 static void handleAboutKeys(const Keyboard_Class::KeysState &s) {
-  if (s.tab || s.enter || s.esc) { screenMode=MODE_SETTINGS; drawScreen(); }
+  if (s.tab || s.enter) { screenMode=MODE_SETTINGS; drawScreen(); }
 }
 
 static void drawSettings() {
