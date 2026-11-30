@@ -17,15 +17,15 @@ _Last updated: 2026-12-01_
 | CI | `.github/workflows/build.yml` — builds, rejects merged images, validates ESP32-S3, uploads artifact |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` |
 | Release tooling | `scripts/sync-release.sh`, `scripts/verify-release.sh` |
-| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,125,376 bytes |
+| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,125,440 bytes |
 | Release refresh | `.github/workflows/refresh-release.yml` — manual rebuild that commits the image to `release/refresh` and opens a PR (a ruleset forbids bot pushes to `main`) |
 
 ## Verified
 
 The checked-in binary is the current build of these sources, produced by the release-refresh workflow and re-verified locally:
 
-- Size: 1,125,376 bytes
-- SHA-256: `1f65dfc0d0383f62267aa4f7738f397d723dd0d57280843cb7857b28af016bf9`
+- Size: 1,125,440 bytes
+- SHA-256: `5e03ba34313d8d039dd6736eba902efeb84067c2ca7b7a3f5e04a3a455c10cd3`
 - Built by the **Refresh release artifacts** workflow from the sources that exclude the key-wrap path and fix the display orientation and text input
 - `esptool image-info`: ESP32-S3, 5 segments, app-only layout, checksum valid, validation hash valid
 - `scripts/verify-release.sh`: passes
@@ -66,7 +66,7 @@ A Cardputer-Adv was flashed with the 2.4.0 image (1,096,528 bytes, `b5aee8ae…b
 - Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
 - General interface navigation and room use
 
-The 2.6.0 code is published as **`2.6.0-beta.1`**, a pre-release — see `docs/BETA.md`. The image described below (1,125,376 bytes, `1f65dfc0…6bf9`) was built from the same source before the version string was changed, so it reports `2.6.0` on the About screen; the beta image is rebuilt from the tagged commit and reports `v2.6.0-beta.1 / BETA`. Either image exercises the same code. Neither has been flashed. Neither are the 2.5.0 features it contains (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
+The 2.6.0 code is published as **`2.6.0-beta.1`**, a pre-release — see `docs/BETA.md`. The image described below (1,125,440 bytes, `5e03ba34…0cd3`) was built from `main` after the version string changed and reports `v2.6.0-beta.1 / BETA` on the About screen. It has **not** been flashed, nor were the 2.5.0 features it contains (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
 
 - Seven themes compile and the theme index is range-clamped
 - The About screen is reachable from Settings → `0` in the participant build, and the committed image contains its strings (`Jacobikson`, `MIT License`, the repository URL, the version string) — checked by reading the bytes, after an earlier build shipped without them
@@ -80,7 +80,7 @@ Verified by build and static inspection only:
 
 - `src/lora.cpp` compiles against the pinned RadioLib 6.6.0.
 - The transport is reachable in the participant build: `sendRawPacket` dispatches to `lora::enqueue`, `loop()` calls `lora::poll`. `check-participant-build.sh` fails if either call disappears.
-- The built image (1,125,376 bytes) contains `EU868`, `US915`, `Queued`, `Cap LoRa`, `LoRa cap not detected`, `Change band`.
+- The built image (1,125,440 bytes) contains `EU868`, `US915`, `Queued`, `Cap LoRa`, `LoRa cap not detected`, `Change band`.
 
 **Not** verified — anyone testing this should start here:
 
