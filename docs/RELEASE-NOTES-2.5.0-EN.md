@@ -44,7 +44,7 @@ Built and validated by CI (participant boundary check, app-only ESP32-S3 image c
 
 ## Unchanged
 
-Text entry (including `w`/`s`/`j`/`k`), landscape orientation, history scrolling with **Fn** + `;` / `.`, the ESP-NOW and Wi-Fi LAN modes, private rooms and file transfer all behave as in 2.4.0.
+The code behind text entry (including `w`/`s`/`j`/`k`), landscape orientation, history scrolling with **Fn** + `;` / `.`, the ESP-NOW and Wi-Fi LAN modes, private rooms and file transfer is the 2.4.0 code. 2.4.0 was the build that ran on hardware; this one has not, so "unchanged" here means "not touched", not "observed again".
 
 ## Licence
 
