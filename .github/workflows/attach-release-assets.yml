@@ -1,0 +1,87 @@
+name: Attach release assets
+
+# Uploads release/PocketChat-Cardputer-ADV.bin and release/SHA256SUMS.txt to a
+# published release.
+#
+# This exists because `gh release upload` talks to uploads.github.com, which is
+# not reachable from every environment — a sandbox with a host allowlist gets a
+# bare EOF and no explanation. A runner does not have that problem.
+#
+# Usage:
+#   gh workflow run attach-release-assets.yml -f tag=v2.6.0-beta.1
+#
+# Publishing the release first is required: the tag has to exist before assets
+# can be attached to it.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the files to (must already be published)"
+        required: true
+        type: string
+      clobber:
+        description: "Replace assets with the same name"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    name: Attach the image and its checksum
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out the tag
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.tag }}
+
+      - name: Verify the files before uploading them
+        run: |
+          set -euo pipefail
+          test -s release/PocketChat-Cardputer-ADV.bin
+          test -s release/SHA256SUMS.txt
+          # The checksum file must describe the binary being shipped, or the
+          # release publishes a hash nobody can reproduce.
+          ( cd release && sha256sum -c SHA256SUMS.txt )
+          stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV.bin
+          # A release asset that does not carry the tag's version is the failure
+          # this repository has already suffered once.
+          VERSION=$(sed -n 's/.*POCKETCHAT_VERSION = "\([^"]*\)".*/\1/p' src/main.cpp)
+          echo "source version: $VERSION"
+          if ! grep -qF "$VERSION" release/PocketChat-Cardputer-ADV.bin; then
+            echo "::error title=Wrong image::release/PocketChat-Cardputer-ADV.bin does not contain '$VERSION'"
+            exit 1
+          fi
+
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          CLOBBER: ${{ inputs.clobber }}
+        run: |
+          set -euo pipefail
+          args=(--repo "$GITHUB_REPOSITORY")
+          if [ "$CLOBBER" = "true" ]; then args+=(--clobber); fi
+          gh release upload "$TAG" \
+            release/PocketChat-Cardputer-ADV.bin \
+            release/SHA256SUMS.txt \
+            "${args[@]}"
+
+      - name: Confirm what is attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+            -q '.assets[] | "\(.name) \(.size) bytes"'
+          COUNT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets | length')
+          if [ "$COUNT" -lt 2 ]; then
+            echo "::error title=Assets missing::$COUNT asset(s) attached; expected 2."
+            exit 1
+          fi
