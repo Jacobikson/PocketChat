@@ -60,6 +60,8 @@ Repository copy: place the same `.bin` and `SHA256SUMS.txt` in `release/` so the
 
 Record the tested hardware and date in the release notes. The 2.4.0 image has been exercised on a Cardputer-Adv (interface, chat, text entry, display orientation); see `STATUS.md` for the exact scope before extending the notes.
 
+The 2.5.0 image adds the About screen, seven themes and classic-Cardputer support, but **none of that has been run on hardware yet** — the only confirmed hardware tests are the 2.4.0 ones. Do not describe the classic Cardputer as working in any release text: it has never been run. `docs/RELEASE-NOTES-2.5.0.md` is written with that caveat already in place.
+
 ## M5Launcher
 
 M5Launcher installs apps from the SD card:
