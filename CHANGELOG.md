@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.0 — LoRa transport
+## 2.6.0-beta.1 — LoRa transport (beta)
 
 - **LoRa chat** with the M5Stack Cap LoRa-1262 (SX1262, SKU U214), as a third transport next to ESP-NOW and Wi-Fi LAN. Chosen in Settings → Network → `4`, persisted, and applied at boot. The old `wifi` flag is kept in step so a downgrade still boots into the last mode.
 - **Duty-cycle accounting.** Every frame's airtime is computed from the spreading factor, bandwidth and coding rate, then reserved against a sliding-hour budget: 1% on EU868. A message that does not fit waits in a bounded FIFO instead of going out, and the chat screen shows the queue depth and the expected wait. Presence drops from 10 s to 10 min on LoRa, because a 10 s heartbeat would consume the entire budget by itself.
@@ -10,6 +10,10 @@
 - **File transfer is refused in LoRa mode** and the screen says why, rather than starting a transfer that cannot finish.
 
 Image: 1,125,376 bytes, SHA-256 `1f65dfc0d0383f62267aa4f7738f397d723dd0d57280843cb7857b28af016bf9`.
+
+### Beta
+
+This is a pre-release. The About screen shows `v2.6.0-beta.1` with a `BETA` marker. It becomes stable `2.6.0` when the maintainer confirms on hardware that the radio initialises and a message crosses between two devices — see `docs/BETA.md`, which also says where to report and what a useful report contains.
 
 ### Not verified
 

@@ -29,11 +29,18 @@
 #include "i18n.h"
 #include "lora.h"
 
+// Build channel. 1 marks a beta: the About screen says BETA and the release is
+// published as a pre-release. Set to 0 for a stable build and change the version
+// string with it; the two are kept in one place on purpose.
+#ifndef POCKETCHAT_BETA
+#define POCKETCHAT_BETA 1
+#endif
+
 // PocketChat 2 for M5Stack Cardputer-Adv.
 // Public rooms are open broadcast. Private rooms use an invite code and AES-GCM.
 // All traffic shares ESP-NOW radio channel 6. This is an app binary for M5Launcher.
 
-static constexpr const char *POCKETCHAT_VERSION = "2.6.0";
+static constexpr const char *POCKETCHAT_VERSION = "2.6.0-beta.1";
 static constexpr const char *POCKETCHAT_AUTHOR  = "Jacobikson";
 static constexpr const char *POCKETCHAT_REPO    = "github.com/Jacobikson/PocketChat";
 
@@ -493,6 +500,12 @@ static void drawAbout() {
 
   canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,33); printUtf8(tr("Author"));
   canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,44); printUtf8(POCKETCHAT_AUTHOR);
+#if POCKETCHAT_BETA
+  // A beta has to say so where the user looks. It sits on the author row, not
+  // beside the version: "v2.6.0-beta.1 / O PROGRAMIE" already runs to x=182, so a
+  // marker there would collide with the Polish and French titles.
+  canvas.setTextColor(C_ORANGE,C_BG); canvas.setCursor(100,44); printUtf8("BETA");
+#endif
   canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,55); printUtf8(POCKETCHAT_REPO);
 
   canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,71); printUtf8(tr("PlatformIO + M5Cardputer"));

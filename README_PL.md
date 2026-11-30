@@ -2,7 +2,9 @@
 
 PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer** — zarówno klasycznego, jak i Cardputer-Adv. To repozytorium buduje i udostępnia **aplikację uczestnika**.
 
-[Instrukcja po polsku](docs/INSTRUKCJA-PL.md) · [English README](README.md) · [Instrukcja publikacji](docs/PUBLISHING.md) · [Historia zmian](CHANGELOG.md)
+> **Beta.** Bieżące wydanie, `2.6.0-beta.1`, to pre-release. Dodaje LoRa, która nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami, a funkcje z 2.5.0 też nie były flashowane. Jeśli chcesz ostatni build potwierdzony na sprzęcie, weź `2.4.0`. Jak działa beta, co jest niesprawdzone i co zrobić, żeby stała się stabilna: [docs/BETA.md](docs/BETA.md) (po angielsku).
+
+[Instrukcja po polsku](docs/INSTRUKCJA-PL.md) · [English README](README.md) · [Program beta](docs/BETA.md) · [Instrukcja publikacji](docs/PUBLISHING.md) · [Historia zmian](CHANGELOG.md)
 
 ## Funkcje
 

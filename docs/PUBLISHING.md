@@ -1,6 +1,17 @@
-# Publishing PocketChat (M5Burner and M5Launcher)
+# Publishing PocketChat for M5Stack (M5Burner and M5Launcher)
 
 This guide covers publishing the **participant application** for M5Stack Cardputer-Adv. It describes the artifacts a release needs and how they are produced. It does not describe any other build.
+
+## Beta releases
+
+A build that adds a feature nobody has run on hardware goes out as a **pre-release**, not a normal release. `docs/BETA.md` describes the programme in full; the procedure is:
+
+1. Set the version with a suffix in `src/main.cpp` (`POCKETCHAT_VERSION = "2.6.0-beta.1"`) and leave `POCKETCHAT_BETA` at `1`. The About screen then shows the version and a `BETA` marker, so a report can be dated against it.
+2. Build and commit the image through `refresh-release.yml` as usual.
+3. Create the release with `--prerelease --latest=false`. A pre-release must not become "Latest" on the repository page.
+4. Update the beta table in `docs/BETA.md`.
+
+Promoting to stable is a separate commit: drop the suffix, set `POCKETCHAT_BETA` to `0`, rebuild the image, and publish the same version number without the suffix. The tag must be `v2.6.0`, not a rename of `v2.6.0-beta.1`.
 
 ## The app-only rule
 

@@ -1,6 +1,10 @@
-# PocketChat 2.6.0
+# PocketChat 2.6.0-beta.1
 
-LoRa. PocketChat now talks over the optional **M5Stack Cap LoRa-1262** — long range, no router, no access point.
+**This is a beta.** It adds LoRa — PocketChat now talks over the optional **M5Stack Cap LoRa-1262**, long range, no router, no access point — and it has never carried a frame between two devices.
+
+Why it is a beta, what exactly is unverified, and what makes a useful report: [`docs/BETA.md`](BETA.md). Reports go to the repository's Discussions.
+
+If you want the last build confirmed on hardware, use **2.4.0**.
 
 ## What's new
 
@@ -44,7 +48,7 @@ File transfer is refused in LoRa mode and the screen says `LoRa cannot carry fil
 
 ## Not verified
 
-**LoRa has not been tested on hardware.** One cap was available and there was no second LoRa device, so no frame has ever been received from a peer.
+**LoRa has not been tested on hardware.** One cap was available and there was no second LoRa device, so no frame has ever been received from a peer. This is the reason the release is a beta rather than a stable version.
 
 Verified: the driver compiles against the pinned RadioLib 6.6.0; the transport is reachable in the participant build (a guard fails the build if the send or receive call stops being dispatched); the built image contains the band, queue and absent-cap strings.
 
@@ -55,6 +59,7 @@ Not verified: that the SX1262 initialises on a real cap, that the antenna switch
 | Field | Value |
 | --- | --- |
 | File | `PocketChat-Cardputer-ADV.bin` (app-only) |
+| Version | 2.6.0-beta.1 — shown as `v2.6.0-beta.1 / BETA` on the About screen |
 | Size | 1,125,376 bytes |
 | SHA-256 | `1f65dfc0d0383f62267aa4f7738f397d723dd0d57280843cb7857b28af016bf9` |
 

@@ -66,7 +66,7 @@ A Cardputer-Adv was flashed with the 2.4.0 image (1,096,528 bytes, `b5aee8ae…b
 - Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
 - General interface navigation and room use
 
-The current 2.6.0 image (1,125,376 bytes, `1f65dfc0…6bf9`) is built and validated but **not yet flashed**. Neither are the 2.5.0 features it contains (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
+The 2.6.0 code is published as **`2.6.0-beta.1`**, a pre-release — see `docs/BETA.md`. The image described below (1,125,376 bytes, `1f65dfc0…6bf9`) was built from the same source before the version string was changed, so it reports `2.6.0` on the About screen; the beta image is rebuilt from the tagged commit and reports `v2.6.0-beta.1 / BETA`. Either image exercises the same code. Neither has been flashed. Neither are the 2.5.0 features it contains (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
 
 - Seven themes compile and the theme index is range-clamped
 - The About screen is reachable from Settings → `0` in the participant build, and the committed image contains its strings (`Jacobikson`, `MIT License`, the repository URL, the version string) — checked by reading the bytes, after an earlier build shipped without them
@@ -113,17 +113,17 @@ Not yet exercised, so not claimed:
 
 ## Outstanding
 
-1. **2.6.0 on hardware** — flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together.
+1. **2.6.0-beta.1 on hardware** — flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised.
 2. **Two LoRa devices** — the only way to close the LoRa feature. One cap is not enough: a second Cardputer with a cap, or any LoRa peer speaking the same framing.
 3. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
 4. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
-5. **Publishing the release** — `v2.4.0` is a draft with no attachments and no tag. It needs the `.bin` and `SHA256SUMS.txt` uploaded, then `Publish release` to create the tag. The draft body still describes 2.4.0; it must be reissued as 2.5.0 once the new image is confirmed on hardware.
-6. **Classic Cardputer confirmation** — see the section above; needs a unit.
+5. **Publishing the beta** — the `v2.6.0-beta.1` release needs its `.bin` and `SHA256SUMS.txt` attached by hand (`gh release upload` fails from CI with EOF) and published as a pre-release, so it does not become the repository's "Latest". `v2.4.0` and `v2.5.0` are published; the stale `v2.6.0` draft must be retagged, not renamed in place.
+6. **Beta feedback channel** — GitHub Discussions is currently disabled on the repository and the integration cannot enable it; the maintainer must turn it on in Settings → General → Features, after which a "Beta reports" discussion is pinned.
+7. **Classic Cardputer confirmation** — see the section above; needs a unit.
+8. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.
+9. **Store publication** — M5Burner catalogue submission has not been made.
 
 `main` is protected by a ruleset requiring `cardputer-adv (app-only)`, with no bypass actors. The 2.5.x workflows were adjusted for it: the build check runs on every pull request, and `refresh-release.yml` ships artifacts through a `release/refresh` pull request instead of pushing to `main`. This was silently broken before — every refresh run failed at the commit step.
-
-7. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.
-8. **Store publication** — M5Burner catalogue submission has not been made.
 
 ## Not claimed
 

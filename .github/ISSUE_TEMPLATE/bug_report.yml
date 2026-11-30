@@ -12,7 +12,7 @@ body:
     attributes:
       label: PocketChat version
       description: From the release tag or the app's settings screen.
-      placeholder: "2.4.0"
+      placeholder: "2.6.0-beta.1 (the About screen shows it as v2.6.0-beta.1 / BETA)"
     validations:
       required: true
   - type: input
@@ -30,6 +30,7 @@ body:
       options:
         - ESP-NOW
         - Wi-Fi LAN
+        - LoRa (Cap LoRa-1262)
         - Not applicable
     validations:
       required: true
@@ -55,6 +56,21 @@ body:
         2. ...
     validations:
       required: true
+  - type: textarea
+    id: serial
+    attributes:
+      label: Serial log (required for LoRa reports)
+      description: |
+        Connect the Cardputer over USB and open the serial monitor at 115200 baud
+        (`pio device monitor`, or any serial terminal). Copy the lines beginning
+        with `[PocketChat]` and `[LoRa]` — the board model and the radio init code
+        are what makes a LoRa report actionable.
+      render: text
+      placeholder: |
+        [PocketChat] board=... adv=1
+        [LoRa] EU868 ready at 868.1 MHz
+    validations:
+      required: false
   - type: textarea
     id: expected
     attributes:

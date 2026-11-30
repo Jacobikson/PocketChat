@@ -1,0 +1,79 @@
+# Beta programme
+
+How PocketChat reaches a stable release, and what a tester is expected to do.
+
+**Current beta:** `2.6.0-beta.1` — LoRa transport.
+
+## Why there is a beta at all
+
+`2.6.0` adds the LoRa transport for the M5Stack Cap LoRa-1262. It is the first feature in this repository that has **never carried a frame between two devices**: only one cap was available during development, so nobody has seen the radio initialise on real hardware, the antenna switch energise, or a message cross the air.
+
+Shipping that as a stable release would mean asking people to trust a claim the author cannot make. So it ships as a pre-release, with the sensor network of actual users doing what a second unit could not.
+
+## What the beta is
+
+| | |
+| --- | --- |
+| Version | `2.6.0-beta.1` — shown as `v2.6.0-beta.1 / BETA` on the About screen |
+| Release type | GitHub **pre-release**. It does not show as "Latest". |
+| Binary | The same app-only `.bin`. No separate beta hardware, no different image name. |
+| Content | Everything in 2.5.0 **plus** LoRa. The 2.5.0 features are also unflashed, so the beta covers both. |
+
+## What has and has not been verified
+
+Verified, by building and by reading the binary:
+
+- The driver compiles against the pinned RadioLib 6.6.0.
+- The transport is reachable in the participant build; `scripts/check-participant-build.sh` fails if the send or receive call stops being dispatched.
+- The built image contains the band, queue and absent-cap strings, and `2.6.0-beta.1`.
+
+Not verified — this is what the beta is for:
+
+- that the SX1262 initialises on a real cap;
+- that the antenna switch (P0 of the PI4IOE5V6408 at 0x43) energises;
+- that two devices exchange a frame, and that the room filter behaves as on the other transports;
+- that the duty-cycle accounting matches real airtime;
+- that the shared SPI bus survives SD and LoRa in the same session;
+- the whole of 2.5.0: the About screen and the seven themes have not been flashed either.
+
+## How to report
+
+Reports go to **Discussions → Beta reports** (tab on the repository). A bug report via Issues also works if the problem is clearly a defect.
+
+What makes a report actionable, in order of value:
+
+1. **The serial log.** Connect over USB, open the monitor at 115200 baud and copy every line starting with `[PocketChat]` or `[LoRa]`. The board line and the radio init code answer most questions on their own.
+   ```
+   pio device monitor -b 115200
+   ```
+2. **Whether the radio came up at all.** Settings → `7` in LoRa mode shows `BAND EU868 OK` or `BAND EU868 NO CAP`.
+3. **What the queue said.** The chat screen shows `Queued 2/6 ~34s`. A screenshot of that line says whether the duty-cycle accounting is behaving.
+4. **Two devices**, if you have them. One cap cannot test a link. Two Cardputers with caps, both on the same band, both in the same room.
+
+Redact Wi-Fi passwords, invite codes, other people's nicknames and personal file names.
+
+## What would make it worth testing, in order
+
+1. Does `[LoRa] ... ready` appear, or does it say `init failed, code N`? That single line is the difference between a working driver and a broken one.
+2. Do two devices see each other's messages?
+3. Does the queue counter move in the direction you expect — up when you type fast, down as frames go out?
+4. Does anything regress on ESP-NOW or Wi-Fi LAN, the two transports that were already working?
+
+## When the beta becomes stable
+
+When the maintainer confirms `2.6.0` on hardware: the radio initialises, and a message crosses between two devices.
+
+Only then:
+
+1. `POCKETCHAT_VERSION` becomes `2.6.0` and `POCKETCHAT_BETA` becomes `0` in `src/main.cpp`;
+2. the About screen loses its `BETA` marker;
+3. a new image is built and committed through `refresh-release.yml`;
+4. `v2.6.0` is published as a normal release, and `v2.6.0-beta.1` stays available and marked as a pre-release.
+
+No date is promised. A stable release that repeats the beta's untested claims would be worse than no stable release.
+
+## Beta history
+
+| Version | Focus | Outcome |
+| --- | --- | --- |
+| `2.6.0-beta.1` | LoRa transport, plus the unflashed 2.5.0 features | Open |
