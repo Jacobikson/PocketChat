@@ -13,6 +13,16 @@ This guide covers publishing the **participant application** for M5Stack Cardput
 git show origin/release/refresh:release/PocketChat-Cardputer-ADV.bin | grep -ao '2\.6\.0[^"]*' | head -1
 ```
 
+## Attaching the files to a release
+
+Attachments go through `uploads.github.com`, which is not reachable from every environment — from some you get a bare `EOF` with no explanation, and the release keeps zero assets. If that happens, use the workflow:
+
+```bash
+gh workflow run attach-release-assets.yml -f tag=v2.6.0-beta.1
+```
+
+It checks out the tag, verifies `SHA256SUMS.txt` against the binary, refuses to upload an image that does not contain the tag's own version string, uploads both files, and then fails if fewer than two assets are attached. Publication comes first: a tag has to exist before anything can be attached to it.
+
 ## Beta releases
 
 A build that adds a feature nobody has run on hardware goes out as a **pre-release**, not a normal release. `docs/BETA.md` describes the programme in full; the procedure is:
