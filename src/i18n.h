@@ -121,10 +121,10 @@ static const PocketChatTranslation POCKETCHAT_TRANSLATIONS[] = {
   {"Open the admin panel and join a room","Otwórz panel ADMIN i dołącz do pokoju","ADMIN-Panel öffnen und Raum beitreten","Abre panel ADMIN y únete a una sala","Ouvrez ADMIN et rejoignez un salon"},
   {"ABOUT","O PROGRAMIE","ÜBER","ACERCA DE","À PROPOS"},
   {"Author","Autor","Autor","Autor","Auteur"},
-  {"Built with PlatformIO and M5Cardputer","Zbudowano z PlatformIO i M5Cardputer","Erstellt mit PlatformIO und M5Cardputer","Creado con PlatformIO y M5Cardputer","Créé avec PlatformIO et M5Cardputer"},
-  {"Works on Cardputer-Adv and Cardputer","Działa na Cardputer-Adv i Cardputer","Läuft auf Cardputer-Adv und Cardputer","Funciona en Cardputer-Adv y Cardputer","Fonctionne sur Cardputer-Adv et Cardputer"},
-  {"Cardputer (classic) is UNTESTED","Cardputer (klasyczny) NIETESTOWANY","Cardputer (klassisch) UNGETESTET","Cardputer (clásico) SIN PROBAR","Cardputer (classique) NON TESTÉ"},
-  {"Adv build tested; keyboard layout may differ","Wersja Adv przetestowana; układ klawiszy może się różnić","Adv getestet; Tastaturlayout kann abweichen","Versión Adv probada; el teclado puede diferir","Version Adv testée ; clavier possiblement différent"},
+  {"PlatformIO + M5Cardputer","PlatformIO + M5Cardputer","PlatformIO + M5Cardputer","PlatformIO + M5Cardputer","PlatformIO + M5Cardputer"},
+  {"Cardputer / Cardputer-Adv","Cardputer / Cardputer-Adv","Cardputer / Cardputer-Adv","Cardputer / Cardputer-Adv","Cardputer / Cardputer-Adv"},
+  {"Classic Cardputer UNTESTED","Cardputer klasyczny NIETESTOWANY","Cardputer (klassisch) UNGETESTET","Cardputer clásico SIN PROBAR","Cardputer classique NON TESTÉ"},
+  {"Only the Adv was tested","Testowano tylko wersję Adv","Nur die Adv-Version getestet","Solo se probó la versión Adv","Seule la version Adv est testée"},
   {"TAB back","TAB wstecz","TAB zurück","TAB volver","TAB retour"}
 };
 
