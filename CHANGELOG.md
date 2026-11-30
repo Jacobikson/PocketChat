@@ -7,12 +7,13 @@
 - **Classic Cardputer** — the same image is intended to run on the non-Adv model. The pinned `M5Cardputer` 1.1.1 already picks the keyboard driver from `M5.getBoard()`, so no model-specific code was needed; the detected board is logged at boot for bug reports.
 - **Not verified** — the classic Cardputer has not been run: no unit was available. The About screen, `README`, `STATUS.md` and these notes all say so.
 
-Image: 1,098,752 bytes, SHA-256 `3f815184…3608`.
+Image: 1,098,608 bytes, SHA-256 `46d9aa5a…6a8b`.
 
 ### Fixed during this release
 
 - **The About screen was not in the participant build.** `case MODE_ABOUT:drawAbout();break;` had landed inside the `#if POCKETCHAT_ADMIN` block, so the screen was unreachable for participants and the function was stripped as dead code. CI stayed green because nothing verified that a screen was actually dispatched. `scripts/check-participant-build.sh` now requires the exact dispatch call for each participant screen, and the release workflow refuses a firmware that does not embed the version string from `src/main.cpp`.
 - **Two About labels overflowed the 240 px canvas** — the German PlatformIO line (234 px) and the "keyboard layout may differ" line, which was clipped in *every* language (up to 336 px in Polish). All five translations are now verified against 228 px.
+- **About labels ignored their translations.** Rewording them left the `tr()` call sites holding the old English keys, so German, Spanish and French rendered English. `check-participant-build.sh` now validates that every `tr(...)` key exists in `i18n.h`.
 - **The release workflow always built `main`**, even when dispatched from a branch, and could then open a pull request carrying an image main could not reproduce. It now checks out the dispatched ref and publishes only from `main`.
 
 ### Build and release plumbing

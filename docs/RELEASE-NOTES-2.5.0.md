@@ -31,8 +31,8 @@ Ustawienia → `0`. Pokazuje autora (**Jacobikson**), adres repozytorium, wersj�
 | Pole | Wartość |
 | --- | --- |
 | Plik | `PocketChat-Cardputer-ADV.bin` (app-only) |
-| Rozmiar | 1 098 752 bajtów |
-| SHA-256 | `3f8151843b5dd8b027e919fa175e9d1b11f32fd1e4a6ccc145c88cf016173608` |
+| Rozmiar | 1 098 608 bajtów |
+| SHA-256 | `46d9aa5a84a68ebfb14e91ee7203c85126af24791037df4cf685b24a469d6a8b` |
 
 Obraz zbudowany i zwalidowany przez CI (bramka aplikacji uczestnika, kontrola obrazu app-only ESP32-S3, suma i hash w `esptool image-info`). Sprawdzone w samych bajtach obrazu: zawiera napisy ekranu O programie (`Jacobikson`, `MIT License`, adres repozytorium, `2.5.0`).
 
