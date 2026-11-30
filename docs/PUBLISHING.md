@@ -18,7 +18,7 @@ git show origin/release/refresh:release/PocketChat-Cardputer-ADV.bin | grep -ao 
 Attachments go through `uploads.github.com`, which is not reachable from every environment — from some you get a bare `EOF` with no explanation, and the release keeps zero assets. If that happens, use the workflow:
 
 ```bash
-gh workflow run attach-release-assets.yml -f tag=v2.6.0-beta.1
+gh workflow run attach-release-assets.yml -f tag=v2.6.0-beta.2
 ```
 
 It checks out the tag, verifies `SHA256SUMS.txt` against the binary, refuses to upload an image that does not contain the tag's own version string, uploads both files, and then fails if fewer than two assets are attached. Publication comes first: a tag has to exist before anything can be attached to it.
@@ -27,7 +27,7 @@ It checks out the tag, verifies `SHA256SUMS.txt` against the binary, refuses to 
 
 A build that adds a feature nobody has run on hardware goes out as a **pre-release**, not a normal release. `docs/BETA.md` describes the programme in full; the procedure is:
 
-1. Set the version with a suffix in `src/main.cpp` (`POCKETCHAT_VERSION = "2.6.0-beta.1"`) and leave `POCKETCHAT_BETA` at `1`. The About screen then shows the version and a `BETA` marker, so a report can be dated against it.
+1. Set the version with a suffix in `src/main.cpp` (`POCKETCHAT_VERSION = "2.6.0-beta.2"`) and leave `POCKETCHAT_BETA` at `1`. The About screen then shows the version and a `BETA` marker, so a report can be dated against it.
 2. Build and commit the image through `refresh-release.yml` as usual.
 3. Create the release with `--prerelease --latest=false`. A pre-release must not become "Latest" on the repository page.
 4. Update the beta table in `docs/BETA.md`.

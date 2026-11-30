@@ -32,7 +32,8 @@ Aktualne skróty klawiszowe i podpowiedzi są widoczne na ekranie w danym widoku
 
 ## Język i klawiatura
 
-- **Fn** + litera włącza warstwę znaków diakrytycznych wybranego języka (np. ą, ć, ę, ł, ń, ó, ś, ź, ż; ä, ö, ü, ß; ñ; á, é, í, ó, ú; à, è, ç).
+- **Fn** + litera wpisuje znak diakrytyczny wybranego układu (np. ą, ć, ę, ł, ń, ó, ś, ź, ż; ä, ö, ü, ß; ñ; á, é, í, ó, ú; à, è, ç).
+- Układ wejścia idzie za językiem: wybranie języka polskiego ustawia `PL Programisty`. Jeśli wcześniej ustawiłeś inny układ i język był już polski, program poprawi to raz przy starcie — układ zmienisz potem ręcznie w ustawieniach (`9`).
 - Znaki spoza podstawowego zestawu są rysowane własnymi glifami, więc polskie i zachodnioeuropejskie litery wyglądają poprawnie na ekranie.
 - Układ DE QWERTZ i FR AZERTY zamieniają miejscami litery oraz niektóre znaki interpunkcyjne — sprawdź je na swoim urządzeniu przed wpisywaniem długich tekstów.
 - Backspace usuwa cały znak UTF-8, także wielobajtowy.
@@ -97,11 +98,11 @@ Uwagi:
 | ESP-NOW nie łączy | Ten sam kanał, urządzenia w zasięgu, ten sam region/kanał w ustawieniach |
 | Transfer zrywa się | Słaby zasięg, karta FAT32, plik nie jest otwarty/zajęty |
 | SHA-256 się nie zgadza | Ponów transfer — plik uszkodzony lub przerwany |
-| Nie mogę wpisać polskich liter | Warstwa **Fn**, właściwy układ wejścia w ustawieniach |
+| Nie mogę wpisać polskich liter | Język polski → układ `PL Programisty` (ustawienia `8`, potem `9`), potem **Fn** + litera |
 | Ekran nie wraca | Naciśnij dowolny klawisz; sprawdź naładowanie baterii |
 
 ## Zgłaszanie problemów
 
-**Wersja 2.6.0-beta.1 jest betą.** Jej jedyna nowość, LoRa, nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami — nikt nie widział, jak radio startuje na prawdziwej nakładce. Dlatego wydanie ma znaczek `BETA` na ekranie O programie i numer z przyrostkiem. Co jest sprawdzone, a co nie, i co zrobić, żeby beta stała się stabilna: [BETA.md](BETA.md) (po angielsku).
+**Wersja 2.6.0-beta.2 jest betą.** Zawiera LoRa, która nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami — nikt nie widział, jak radio startuje na prawdziwej nakładce — oraz nowy interfejs i polskie znaki, których nie sprawdzono na panelu. Dlatego wydanie ma znaczek `BETA` na ekranie O programie i numer z przyrostkiem. Co jest sprawdzone, a co nie, i co zrobić, żeby beta stała się stabilna: [BETA.md](BETA.md) (po angielsku).
 
 Zgłoszenia z bety idą do **Discussions** (zakładka w repozytorium, przypięty wątek o becie). Issue też jest w porządku, jeśli to wyraźny błąd. Do zgłoszenia dołącz: wersję firmware, język, układ klawiatury, tryb połączenia, kroki do powtórzenia, a w trybie LoRa **log z portu szeregowego** (`[PocketChat]` i `[LoRa]`, monitor 115200) — bez niego nie da się ustalić, czy radio w ogóle wystartowało. Nie publikuj haseł Wi-Fi, kodów zaproszeń ani danych osobowych — szczegóły w [SECURITY.md](../SECURITY.md).

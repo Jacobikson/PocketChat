@@ -2,7 +2,7 @@
 
 How PocketChat reaches a stable release, and what a tester is expected to do.
 
-**Current beta:** `2.6.0-beta.1` — LoRa transport.
+**Current beta:** `2.6.0-beta.2` — Polish letters and the redesigned interface, on top of the LoRa transport from beta.1.
 
 ## Why there is a beta at all
 
@@ -14,10 +14,16 @@ Shipping that as a stable release would mean asking people to trust a claim the 
 
 | | |
 | --- | --- |
-| Version | `2.6.0-beta.1` — shown as `v2.6.0-beta.1 / BETA` on the About screen |
+| Version | `2.6.0-beta.2` — shown as `v2.6.0-beta.2 / BETA` on the About screen |
 | Release type | GitHub **pre-release**. It does not show as "Latest". |
 | Binary | The same app-only `.bin`, 1,125,440 bytes, SHA-256 `5e03ba34…0cd3`. No separate beta hardware, no different file name. |
-| Content | Everything in 2.5.0 **plus** LoRa. The 2.5.0 features are also unflashed, so the beta covers both. |
+| Content | Everything in 2.5.0, plus LoRa, plus the beta.2 text and interface work. The 2.5.0 features are also unflashed, so the beta covers all of it. |
+
+## What beta.2 changed
+
+- Accented letters render and can be typed: 53 composed glyphs in `src/glyphs.h`, the keyboard layout follows the selected language, and an install that never chose a keyboard is corrected once.
+- Every screen was redrawn on one shared layer (`src/ui.h`): one grid, one header, one dialog card, values aligned right, long text ellipsised at a measured width.
+- Both are covered by host-side tests that run in CI (`tools/test_glyphs.sh`, `tools/gen_glyphs.py --check`) and by a renderer that draws the firmware's own screens to PNGs without hardware (`tools/render_firmware.sh`). What the tests cannot prove is how the panel and M5GFX behave on the device — that is still a hardware question, and still part of what the beta is for.
 
 ## What has and has not been verified
 
@@ -25,7 +31,9 @@ Verified, by building and by reading the binary:
 
 - The driver compiles against the pinned RadioLib 6.6.0.
 - The transport is reachable in the participant build; `scripts/check-participant-build.sh` fails if the send or receive call stops being dispatched.
-- The built image contains the band, queue and absent-cap strings, and `2.6.0-beta.1`.
+- The built image contains the band, queue and absent-cap strings, and the version string.
+- The text layer passes its own tests: every accented glyph exists, fits its cell, and is painted in the colour it was given.
+- Every screen renders from the real firmware sources; the PNGs were inspected, in English and in Polish, in the dark and the light theme.
 
 Not verified — this is what the beta is for:
 
@@ -34,7 +42,8 @@ Not verified — this is what the beta is for:
 - that two devices exchange a frame, and that the room filter behaves as on the other transports;
 - that the duty-cycle accounting matches real airtime;
 - that the shared SPI bus survives SD and LoRa in the same session;
-- the whole of 2.5.0: the About screen and the seven themes have not been flashed either.
+- the whole of 2.5.0: the About screen and the seven themes have not been flashed either;
+- the beta.2 screens and glyphs on the panel itself, including whether the accent marks read cleanly at 1× zoom on the real font.
 
 ## How to report
 

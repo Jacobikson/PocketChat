@@ -76,6 +76,11 @@ struct Status {
 // "no LoRa hardware" and say so, not as a fatal error.
 bool begin(Region region);
 
+// Share of the current window's airtime budget already spent, in permille
+// (1000 = the budget is exhausted). The network screen draws this as a bar, so
+// a tester can see why a message is waiting instead of guessing.
+uint16_t airtimeUsedPermille();
+
 // Re-tune to another region without a reboot. Returns false if the radio is
 // absent. Clears the duty-cycle accounting because the budget is per band.
 bool setRegion(Region region);

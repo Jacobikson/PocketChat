@@ -2,7 +2,7 @@
 
 PocketChat is a standalone peer-to-peer chat app for the **M5Stack Cardputer** — both the classic model and the Cardputer-Adv. This repository builds and distributes the **participant application**.
 
-> **Beta.** The current release, `2.6.0-beta.1`, is a pre-release. It adds LoRa, which has never carried a frame between two devices, and the 2.5.0 features have not been flashed either. If you want the last build that was confirmed on hardware, use `2.4.0`. How the beta works, what is unverified, and what becomes stable when: [docs/BETA.md](docs/BETA.md).
+> **Beta.** The current release, `2.6.0-beta.2`, is a pre-release. It adds LoRa, which has never carried a frame between two devices, and the 2.5.0 features have not been flashed either. If you want the last build that was confirmed on hardware, use `2.4.0`. How the beta works, what is unverified, and what becomes stable when: [docs/BETA.md](docs/BETA.md).
 
 [Polska instrukcja](docs/INSTRUKCJA-PL.md) · [Polish README](README_PL.md) · [Beta programme](docs/BETA.md) · [Publishing guide](docs/PUBLISHING.md) · [Changelog](CHANGELOG.md)
 
@@ -12,17 +12,17 @@ PocketChat is a standalone peer-to-peer chat app for the **M5Stack Cardputer** �
 - **LoRa chat** with the optional [M5Stack Cap LoRa-1262](https://docs.m5stack.com/en/cap/Cap_LoRa-1262) (U214): long range, no router, no access point. Same rooms and message format as the other modes. **Untested on hardware** — see below.
 - Three public rooms (`OGOLNY 1–3`) and invite-code private rooms with AES-GCM message encryption.
 - Selectable interface language: English (default), Polski, Deutsch, Español, Français.
-- Selectable input layout: US QWERTY, PL Programmer, DE QWERTZ, ES QWERTY, FR AZERTY. Hold **Fn** while pressing a letter for the regional accented-character layer; the app renders the supported glyphs.
-- Nickname, seven themes, history scrolling, saved Wi-Fi networks, and asynchronous Wi-Fi scanning.
+- Selectable input layout: US QWERTY, PL Programmer, DE QWERTZ, ES QWERTY, FR AZERTY. The layout follows the selected language, and **Fn + a letter** types that layout's accented character (Polish `ą`, `ć`, `ę`, `ł`, `ń`, `ó`, `ś`, `ź`, `ż`, German umlauts and `ß`, Spanish/French accents). The glyphs are drawn by the app, because the panel font stops at ASCII.
+- Nickname, seven themes, history scrolling, saved Wi-Fi networks, and asynchronous Wi-Fi scanning. One shared layout (`src/ui.h`) draws every screen: a 22 px header, aligned rows, and a single dialog card.
 - **About** screen (Settings → `0`) with the author, repository, version, licence and the hardware-support note.
 - Wi-Fi file transfer: browse microSD folders, send one file at a time, receiver PIN, preserved subfolder paths, and SHA-256 integrity check.
 - Idle power saving: the backlight turns off after 60 seconds; press any key to wake it.
 
 ## Screens
 
-![About screen in four languages and three themes](docs/img/about-2.5.0.png)
+![Chat in English and Polish, the Daylight theme, Settings, Network and About](docs/img/screens-2.6.0-beta.2.png)
 
-The About screen, in English/Polish/German and the Midnight, Daylight and Ember themes. This is a **layout rendering** produced from the same coordinates and palette the firmware uses — not a photograph of the device. The real panel is 240×135.
+Chat (English, Polish, and the Daylight theme), Settings, Network and About. These are **layout renderings** produced by compiling the firmware's own `draw…()` functions against host stubs and writing their framebuffer to PNG — the same coordinates, font and palette the device uses, not a photograph of the panel. `tools/render_firmware.sh` regenerates them; the real panel is 240×135.
 
 ## Hardware and transfer notes
 
@@ -39,7 +39,7 @@ The About screen, in English/Polish/German and the Midnight, Daylight and Ember 
 
 ## Repository status
 
-Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image (1,125,440 bytes, SHA-256 `5e03ba34…0cd3`) that passes ESP32-S3 validation and reports `v2.6.0-beta.1` on the About screen. Rebuild and recommit it after any source change with the **Refresh release artifacts** workflow. Tested on physical hardware: the 2.4.0 image was flashed to a Cardputer-Adv and driven through the interface, chat and text entry, including the `w`/`s`/`j`/`k` and orientation fixes. The 2.5.0 additions — About screen and the new themes — have **not** been run on hardware yet, and the classic Cardputer has not been run at all. See [STATUS.md](STATUS.md) for the exact scope of what was exercised.
+Sources, build configuration, CI, and release artifacts are all in the repository. A fresh clone builds with `pio run -e cardputer-adv`, and `release/PocketChat-Cardputer-ADV.bin` is the app-only image that passes ESP32-S3 validation and reports the version on the About screen. Rebuild and recommit it after any source change with the **Refresh release artifacts** workflow. Tested on physical hardware: the 2.4.0 image was flashed to a Cardputer-Adv and driven through the interface, chat and text entry, including the `w`/`s`/`j`/`k` and orientation fixes. The 2.5.0 additions — About screen and the new themes — and the whole of beta.2 have **not** been run on hardware yet, and the classic Cardputer has not been run at all. See [STATUS.md](STATUS.md) for the exact scope of what was exercised.
 
 PocketChat is written by **Jacobikson**. MIT licensed, © 2026.
 

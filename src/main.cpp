@@ -27,6 +27,8 @@
 #include <cctype>
 #include <stdarg.h>
 #include "i18n.h"
+#include "glyphs.h"
+#include "ui.h"
 #include "lora.h"
 
 // Build channel. 1 marks a beta: the About screen says BETA and the release is
@@ -40,7 +42,7 @@
 // Public rooms are open broadcast. Private rooms use an invite code and AES-GCM.
 // All traffic shares ESP-NOW radio channel 6. This is an app binary for M5Launcher.
 
-static constexpr const char *POCKETCHAT_VERSION = "2.6.0-beta.1";
+static constexpr const char *POCKETCHAT_VERSION = "2.6.0-beta.2";
 static constexpr const char *POCKETCHAT_AUTHOR  = "Jacobikson";
 static constexpr const char *POCKETCHAT_REPO    = "github.com/Jacobikson/PocketChat";
 
@@ -199,56 +201,85 @@ static uint8_t encodeUtf8(uint32_t cp,char out[5]){
   if(cp<0x10000){out[0]=0xE0|(cp>>12);out[1]=0x80|((cp>>6)&0x3F);out[2]=0x80|(cp&0x3F);out[3]=0;return 3;}
   out[0]='?';out[1]=0;return 1;
 }
-static void drawLatinGlyph(uint32_t cp,int32_t x,int32_t y){
-  char base='?';uint8_t mark=0;
+// Block-drawing glyphs the font does not carry. Drawn as full cells so the
+// screen can build progress bars and separators without another font.
+static uint16_t textColorRgb565();
+static void drawBoxGlyph(uint32_t cp,int32_t x,int32_t y){
+  const uint16_t fg=textColorRgb565();
   switch(cp){
-    case 0x0105:base='a';mark=7;break;case 0x0104:base='A';mark=7;break;
-    case 0x0107:base='c';mark=1;break;case 0x0106:base='C';mark=1;break;
-    case 0x0119:base='e';mark=7;break;case 0x0118:base='E';mark=7;break;
-    case 0x0142:base='l';mark=9;break;case 0x0141:base='L';mark=9;break;
-    case 0x0144:base='n';mark=1;break;case 0x0143:base='N';mark=1;break;
-    case 0x00F3:base='o';mark=1;break;case 0x00D3:base='O';mark=1;break;
-    case 0x015B:base='s';mark=1;break;case 0x015A:base='S';mark=1;break;
-    case 0x017A:base='z';mark=1;break;case 0x0179:base='Z';mark=1;break;
-    case 0x017C:base='z';mark=8;break;case 0x017B:base='Z';mark=8;break;
-    case 0x00E1:base='a';mark=1;break;case 0x00C1:base='A';mark=1;break;
-    case 0x00E9:base='e';mark=1;break;case 0x00C9:base='E';mark=1;break;
-    case 0x00ED:base='i';mark=1;break;case 0x00CD:base='I';mark=1;break;
-    case 0x00FA:base='u';mark=1;break;case 0x00DA:base='U';mark=1;break;
-    case 0x00F1:base='n';mark=4;break;case 0x00D1:base='N';mark=4;break;
-    case 0x00E4:base='a';mark=3;break;case 0x00C4:base='A';mark=3;break;
-    case 0x00F6:base='o';mark=3;break;case 0x00D6:base='O';mark=3;break;
-    case 0x00FC:base='u';mark=3;break;case 0x00DC:base='U';mark=3;break;
-    case 0x00EB:base='e';mark=3;break;case 0x00CB:base='E';mark=3;break;
-    case 0x00EF:base='i';mark=3;break;case 0x00CF:base='I';mark=3;break;
-    case 0x00E0:base='a';mark=2;break;case 0x00C0:base='A';mark=2;break;
-    case 0x00E8:base='e';mark=2;break;case 0x00C8:base='E';mark=2;break;
-    case 0x00F9:base='u';mark=2;break;case 0x00D9:base='U';mark=2;break;
-    case 0x00E2:base='a';mark=5;break;case 0x00C2:base='A';mark=5;break;
-    case 0x00EA:base='e';mark=5;break;case 0x00CA:base='E';mark=5;break;
-    case 0x00EE:base='i';mark=5;break;case 0x00CE:base='I';mark=5;break;
-    case 0x00F4:base='o';mark=5;break;case 0x00D4:base='O';mark=5;break;
-    case 0x00FB:base='u';mark=5;break;case 0x00DB:base='U';mark=5;break;
-    case 0x00E7:base='c';mark=6;break;case 0x00C7:base='C';mark=6;break;
-    case 0x00DF:case 0x1E9E:canvas.setCursor(x,y);canvas.write('s');canvas.write('s');return;
-    default:base='?';break;
+    case 0x2588: // FULL BLOCK
+      canvas.fillRect(x,y,6,8,fg); return;
+    case 0x2592: // MEDIUM SHADE: checkerboard, reads as 50 %
+      for(int i=0;i<6;i++)for(int j=0;j<8;j++)if(((i+j)&1)==0)canvas.drawPixel(x+i,y+j,fg);
+      return;
+    case 0x2022: // BULLET
+      canvas.fillRect(x+1,y+3,3,2,fg); canvas.drawPixel(x+2,y+2,fg); canvas.drawPixel(x+2,y+5,fg); return;
+    case 0x2013: // EN DASH, at x-height rather than mid-cell
+      canvas.fillRect(x,y+4,6,1,fg); return;
+    case 0x2014: // EM DASH
+      canvas.fillRect(x,y+4,6,1,fg); return;
+    case 0x00B7: // MIDDLE DOT, for status separators
+      canvas.fillRect(x+2,y+3,2,2,fg); return;
+    case 0x2713: // CHECK MARK
+      canvas.drawPixel(x,y+4,fg);canvas.drawPixel(x+1,y+5,fg);canvas.drawPixel(x+2,y+6,fg);
+      canvas.drawPixel(x+3,y+4,fg);canvas.drawPixel(x+4,y+2,fg);canvas.drawPixel(x+5,y+1,fg);return;
+    default: break;
   }
-  canvas.setCursor(x,y+1);canvas.write((uint8_t)base);
-  switch(mark){
-    case 1:canvas.drawLine(x+3,y,x+2,y+1,C_WHITE);break;
-    case 2:canvas.drawLine(x+2,y,x+3,y+1,C_WHITE);break;
-    case 3:canvas.drawPixel(x+1,y,C_WHITE);canvas.drawPixel(x+4,y,C_WHITE);break;
-    case 4:canvas.drawPixel(x+1,y+1,C_WHITE);canvas.drawPixel(x+2,y,C_WHITE);canvas.drawPixel(x+3,y+1,C_WHITE);canvas.drawPixel(x+4,y,C_WHITE);break;
-    case 5:canvas.drawPixel(x+2,y,C_WHITE);canvas.drawPixel(x+1,y+1,C_WHITE);canvas.drawPixel(x+3,y+1,C_WHITE);break;
-    case 6:canvas.drawPixel(x+2,y+7,C_WHITE);canvas.drawPixel(x+3,y+8,C_WHITE);break;
-    case 7:canvas.drawPixel(x+3,y+7,C_WHITE);canvas.drawPixel(x+4,y+8,C_WHITE);break;
-    case 8:canvas.drawPixel(x+2,y,C_WHITE);break;
-    case 9:canvas.drawLine(x+1,y+5,x+4,y+2,C_WHITE);break;
-  }
-  canvas.setCursor(x+6,y);
+  canvas.write('?');
 }
+
+// Look up a designed accented glyph. Linear over 53 entries, and only reached
+// for non-ASCII characters, so this is cheaper than a hash table in flash.
+static const AccentedGlyph *findAccentedGlyph(uint32_t cp){
+  for(int i=0;i<ACCENTED_GLYPH_COUNT;i++) if(ACCENTED_GLYPHS[i].codepoint==cp) return &ACCENTED_GLYPHS[i];
+  return nullptr;
+}
+
+// Draw a designed glyph with its top row at y-GLYPH_ROWS_ABOVE. The colour comes
+// from the text style, so an accented letter is never a different colour from
+// the word it belongs to — the old code drew marks in a fixed white and they
+// vanished on the light theme.
+// M5GFX stores text colour as 24-bit RGB888. drawPixel takes 16-bit RGB565, so
+// the value has to be converted, not truncated: truncating 0xRRGGBB to 16 bits
+// hands every accent a colour that has nothing to do with the text it sits on.
+static uint16_t textColorRgb565(){
+  const uint32_t c=canvas.getTextStyle().fore_rgb888;
+  const uint16_t r=(c>>16)&0xFF,g=(c>>8)&0xFF,b=c&0xFF;
+  return (uint16_t)(((r&0xF8)<<8)|((g&0xFC)<<3)|(b>>3));
+}
+static void drawAccentedGlyph(const AccentedGlyph &g,int32_t x,int32_t y){
+  const uint16_t fg=textColorRgb565();
+  for(int r=0;r<GLYPH_ROWS;r++){
+    const uint8_t bits=g.rows[r];
+    if(!bits)continue;
+    const int32_t ry=y+(r-GLYPH_ROWS_ABOVE);
+    for(int c=0;c<5;c++) if(bits&(1<<c)) canvas.drawPixel(x+c,ry,fg);
+  }
+}
+
+// Draw one non-ASCII character at the cursor and advance 6 px, the same advance
+// the font uses. Returns false when the character has no glyph at all.
+static bool drawWideChar(uint32_t cp,int32_t x,int32_t y){
+  if(const AccentedGlyph *g=findAccentedGlyph(cp)){drawAccentedGlyph(*g,x,y);canvas.setCursor(x+6,y);return true;}
+  switch(cp){
+    case 0x2588: case 0x2592: case 0x2022: case 0x00B7: case 0x2713:
+    case 0x2013: case 0x2014:
+      drawBoxGlyph(cp,x,y); canvas.setCursor(x+6,y); return true;
+    default: return false;
+  }
+}
+
 static size_t printUtf8(const char *text){
-  if(!text)return 0;text=tr(text);size_t i=0;while(text[i]){size_t n=0;uint32_t cp=decodeUtf8(text+i,&n);if(cp<0x80)canvas.write((uint8_t)cp);else drawLatinGlyph(cp,canvas.getCursorX(),canvas.getCursorY());i+=n;}return i;
+  if(!text)return 0;text=tr(text);
+  size_t i=0;
+  while(text[i]){
+    size_t n=0;uint32_t cp=decodeUtf8(text+i,&n);
+    int32_t cx=canvas.getCursorX(),cy=canvas.getCursorY();
+    if(cp<0x80)canvas.write((uint8_t)cp);
+    else if(!drawWideChar(cp,cx,cy))canvas.write('?');
+    i+=n;
+  }
+  return i;
 }
 static size_t printUtf8(const String &text){return printUtf8(text.c_str());}
 static size_t printUtf8(char c){char s[2]={c,0};return printUtf8(s);}
@@ -291,9 +322,25 @@ static const char *keyboardName(uint8_t layout){
 static void drawScreen();
 static bool isPrivateRoom() { return (roomId & 0x80000000UL) != 0; }
 
+// The palette the shared UI layer draws with. It is derived from the six theme
+// colours so the two never disagree: ink is C_WHITE (which flips on the light
+// theme), muted is C_MUTED, and the three state colours are per theme because a
+// green that reads on midnight is invisible on daylight.
+static ui::Palette palette() {
+  const uint8_t t = themeId % THEME_COUNT;
+  switch (t) {
+    case 6: return {C_BG, C_PANEL, C_PANEL2, C_WHITE, C_MUTED, C_ACCENT, 0x1B8C, 0xC300, 0xC1C7}; // DAYLIGHT
+    case 5: return {C_BG, C_PANEL, C_PANEL2, C_WHITE, C_MUTED, C_ACCENT, 0x07E0, 0xFD20, 0xF800}; // TERMINAL
+    default: return {C_BG, C_PANEL, C_PANEL2, C_WHITE, C_MUTED, C_ACCENT, 0x4FEA, 0xFD20, 0xF986};
+  }
+}
+
 static void applyTheme() {
   const uint8_t t = themeId % THEME_COUNT;
   switch (t) {
+    // The UI layer needs a colour between bg and panel for insets and selection,
+    // and every theme must supply one: a two-tone theme renders rows that cannot
+    // be told apart.
     case 1: C_BG=0x1083; C_PANEL=0x2128; C_PANEL2=0x31AF; C_MUTED=0xB5B6; C_ACCENT=0xD73F; C_WHITE=0xFFFF; break; // VIOLET
     case 2: C_BG=0x0125; C_PANEL=0x0A48; C_PANEL2=0x12AB; C_MUTED=0x9D15; C_ACCENT=0x5F5A; C_WHITE=0xFFFF; break; // FOREST
     case 3: C_BG=0x2124; C_PANEL=0x39C7; C_PANEL2=0x52AA; C_MUTED=0xE6D5; C_ACCENT=0xFD20; C_WHITE=0xFFFF; break; // EMBER
@@ -393,131 +440,250 @@ static void changePublicRoom(uint8_t id) {
   char note[TEXT_LEN]; snprintf(note,sizeof(note),"Joined #%s",roomName()); addMessage("SYSTEM",note,false);
 }
 
+
+// A dialog is a card in the middle of a dimmed background. One header line, a
+// body, and a footer the caller supplies: the four small screens are all the
+// same shape, so they all get the same shape.
+static void dialogTitle(const ui::Palette &p, const char *title, const char *tag = nullptr) {
+  canvas.fillScreen(p.bg);
+  ui::card(canvas, p, 12, 14, ui::W - 24, 107);
+  ui::text(canvas, 24, 24, title, p.accent);
+  if (tag) ui::textRight(canvas, 228, 24, tag, p.muted);
+}
+static void dialogFooter(const ui::Palette &p, const char *hint, bool bad = false) {
+  ui::text(canvas, 24, 108, hint, bad ? p.bad : p.muted);
+  canvas.pushSprite(0, 0);
+}
 static void drawNickScreen() {
-  canvas.fillScreen(C_BG); canvas.fillRoundRect(8,8,224,119,12,C_PANEL); canvas.fillRoundRect(8,8,224,4,12,C_ACCENT);
-  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(20,22); printUtf8("POCKETCHAT  /  PROFILE");
-  canvas.setTextColor(C_WHITE,C_PANEL); canvas.setCursor(20,45); printUtf8(firstNickSetup?"Choose your nickname":"Edit nickname");
-  canvas.fillRoundRect(20,66,200,26,6,C_BG); canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(27,75); printUtf8(nickDraft); if(cursorOn) printUtf8("_");
-  canvas.setTextColor(C_MUTED,C_PANEL); canvas.setCursor(20,104); printUtf8("ENTER save  |  TAB cancel"); canvas.pushSprite(0,0);
+  const ui::Palette p = palette();
+  dialogTitle(p, tr("POCKETCHAT / PROFILE"));
+  ui::text(canvas, 24, 40, firstNickSetup ? tr("Choose your nickname") : tr("Edit nickname"), p.ink);
+  // The field is 26 px tall: a 14 px card with 6 px of padding reads as an
+  // input, and the caret has room without touching the border.
+  canvas.fillRoundRect(24, 56, 192, 22, 4, C_PANEL2);
+  int tx = ui::text(canvas, 31, 63, nickDraft, p.ink);
+  if (cursorOn) ui::text(canvas, tx, 63, "_", p.accent);
+  char count[16]; snprintf(count, sizeof(count), "%u/%u", (unsigned)utf8Count(nickDraft), (unsigned)(NICK_LEN - 1));
+  ui::textRight(canvas, 216, 82, count, p.muted);
+  dialogFooter(p, tr("ENTER save  |  TAB cancel"));
 }
 
 static void drawCodeCreated() {
-  char grouped[24]; formatCode(pendingCode,grouped,sizeof(grouped));
-  canvas.fillScreen(C_BG); canvas.fillRoundRect(8,8,224,119,12,C_PANEL); canvas.fillRoundRect(8,8,224,4,12,C_ACCENT);
-  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(20,23); printUtf8("PRIVATE ROOM CREATED");
-  canvas.setTextColor(C_MUTED,C_PANEL); canvas.setCursor(20,42); printUtf8("Share this invite code securely:");
-  canvas.setTextColor(C_ORANGE,C_PANEL); canvas.setCursor(20,53); printUtf8("ADMIN MOZE DOLACZYC (WIDOCZNIE)");
-  canvas.fillRoundRect(20,65,200,27,6,C_BG); canvas.setTextColor(C_WHITE,C_BG); canvas.setTextSize(1); canvas.setCursor(27,74); printUtf8(grouped);
-  canvas.setTextColor(C_MUTED,C_PANEL); canvas.setCursor(20,105); printUtf8("ENTER open room  |  TAB cancel"); canvas.pushSprite(0,0);
+  const ui::Palette p = palette();
+  char grouped[24]; formatCode(pendingCode, grouped, sizeof(grouped));
+  dialogTitle(p, tr("PRIVATE ROOM CREATED"));
+  ui::text(canvas, 24, 40, tr("Share this invite code securely:"), p.muted);
+  canvas.fillRoundRect(24, 52, 192, 20, 4, C_PANEL2);
+  ui::text(canvas, 30, 58, grouped, p.ink);
+  ui::text(canvas, 24, 78, tr("ADMIN MAY JOIN (VISIBLE)"), p.warn);
+  dialogFooter(p, tr("ENTER open room  |  TAB cancel"));
 }
 
 static void drawCodeJoin() {
-  char grouped[24]; formatCode(codeInput,grouped,sizeof(grouped));
-  canvas.fillScreen(C_BG); canvas.fillRoundRect(8,8,224,119,12,C_PANEL); canvas.fillRoundRect(8,8,224,4,12,C_ACCENT);
-  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(20,23); printUtf8("JOIN A PRIVATE ROOM");
-  canvas.setTextColor(C_MUTED,C_PANEL); canvas.setCursor(20,42); printUtf8("Type the 16-character invite code:");
-  canvas.setTextColor(C_ORANGE,C_PANEL); canvas.setCursor(20,53); printUtf8("ADMIN MOZE DOLACZYC (WIDOCZNIE)");
-  canvas.fillRoundRect(20,65,200,27,6,C_BG); canvas.setTextColor(C_WHITE,C_BG); canvas.setTextSize(1); canvas.setCursor(27,74); printUtf8(grouped); if(cursorOn) printUtf8("_");
-  canvas.setTextColor(codeError[0]?C_RED:C_MUTED,C_PANEL); canvas.setCursor(20,105); printUtf8(codeError[0]?codeError:"ENTER join  |  TAB cancel"); canvas.pushSprite(0,0);
+  const ui::Palette p = palette();
+  char grouped[24]; formatCode(codeInput, grouped, sizeof(grouped));
+  dialogTitle(p, tr("JOIN A PRIVATE ROOM"));
+  ui::text(canvas, 24, 40, tr("Type the 16-character invite code:"), p.muted);
+  canvas.fillRoundRect(24, 52, 192, 20, 4, C_PANEL2);
+  int tx = ui::text(canvas, 30, 58, grouped, p.ink);
+  if (cursorOn) ui::text(canvas, tx, 58, "_", p.accent);
+  if (codeError[0]) ui::text(canvas, 24, 78, codeError, p.bad);
+  else ui::text(canvas, 24, 78, tr("ADMIN MAY JOIN (VISIBLE)"), p.warn);
+  dialogFooter(p, tr("ENTER join  |  TAB cancel"), codeError[0]);
 }
 
 static void drawNetworkSettings() {
-  canvas.fillScreen(C_BG);canvas.fillRect(0,0,240,27,C_PANEL);canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8("POCKETCHAT / NETWORK");
-  canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);
-  printUtf8(transportLora()?"MODE: LORA":(transportWifi?"MODE: WI-FI LAN":"MODE: ESP-NOW"));
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,37);printUtf8("1  ESP-NOW (no router)");
-  canvas.setCursor(12,51);printUtf8("2  Wi-Fi on the same LAN");
-  if(!transportLora()){
-    canvas.setCursor(12,65);printUtf8("3  Scan and choose a network");
-    canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(12,80);printfUtf8("SSID: %.24s",wifiSsid[0]?wifiSsid:"(not set)");
-    canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,94);printUtf8("4  LoRa (Cap LoRa-1262)");
-  }else{
-    // LoRa mode: the LAN rows are meaningless, so the space goes to the radio.
-    const lora::Status ls=lora::status();
-    canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,65);printfUtf8("BAND %s   %s",lora::profile(loraRegion).name,loraReady?"OK":"NO CAP");
-    canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,79);printfUtf8("%.28s",lora::profile(loraRegion).note);
-    canvas.setTextColor(loraReady?C_GREEN:C_ORANGE,C_BG);canvas.setCursor(12,94);
-    if(!loraReady)printUtf8("Insert cap and restart");
-    else printfUtf8("TX %lu  RX %lu  Q%u/%u",(unsigned long)ls.sent,(unsigned long)ls.received,(unsigned)lora::queued(),(unsigned)lora::queueCapacity());
-    canvas.setTextColor(C_ACCENT,C_BG);canvas.setCursor(12,105);printUtf8("0  Change band (restarts)");
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  const char *mode = transportLora() ? "LORA" : (transportWifi ? "WI-FI LAN" : "ESP-NOW");
+  ui::header(canvas, p, tr("NETWORK"), mode, p.ok);
+  int y = 26;
+  if (!transportLora()) {
+    ui::row(canvas, p, y, '1', "ESP-NOW", tr("NO ROUTER"), !transportWifi); y += 12;
+    ui::row(canvas, p, y, '2', "WI-FI LAN", tr("SAME NETWORK"), transportWifi); y += 12;
+    ui::row(canvas, p, y, '3', tr("SCAN FOR NETWORKS"), nullptr, false); y += 12;
+    ui::row(canvas, p, y, '4', tr("LORA CAP-1262"), nullptr, false); y += 14;
+    // The stored network is a fact worth showing, not a menu entry.
+    char ssid[40];
+    snprintf(ssid, sizeof(ssid), "%.28s", wifiSsid[0] ? wifiSsid : tr("(not set)"));
+    ui::text(canvas, 10, y, tr("NETWORK"), p.muted);
+    ui::textEllipsis(canvas, 60, y, ssid, 28, p.ink);
+    if (!transportWifi || WiFi.status() != WL_CONNECTED) {
+      ui::text(canvas, 10, y + 12, tr("Wi-Fi not connected"), p.warn);
+    } else {
+      ui::text(canvas, 10, y + 12, WiFi.localIP().toString().c_str(), p.ok);
+    }
+  } else {
+    // LoRa mode: the radio's own numbers, because they are the only thing on
+    // this screen a tester can act on.
+    ui::text(canvas, 10, y + 2, tr("BAND"), p.muted);
+    ui::text(canvas, 45, y + 2, lora::profile(loraRegion).name, p.ink);
+    ui::text(canvas, 105, y + 2, lora::profile(loraRegion).note, p.muted);
+    y += 16;
+    const lora::Status ls = lora::status();
+    canvas.fillRoundRect(8, y, ui::W - 16, 44, 4, C_PANEL);
+    char line[48];
+    snprintf(line, sizeof(line), "TX %lu", (unsigned long)ls.sent);
+    ui::text(canvas, 15, y + 5, line, p.muted);
+    snprintf(line, sizeof(line), "RX %lu", (unsigned long)ls.received);
+    ui::text(canvas, 75, y + 5, line, p.muted);
+    snprintf(line, sizeof(line), "Q %u/%u", (unsigned)lora::queued(), (unsigned)lora::queueCapacity());
+    ui::textRight(canvas, 232, y + 5, line, lora::queued() ? p.warn : p.muted);
+    ui::text(canvas, 15, y + 16, tr("DUTY"), p.muted);
+    // The regulator's budget, as a share of the hour already spent.
+    const int used = (int)lora::airtimeUsedPermille();
+    snprintf(line, sizeof(line), "%d.%d%%", used / 10, used % 10);
+    ui::textRight(canvas, 232, y + 16, line, used > 800 ? p.warn : p.accent);
+    ui::meter(canvas, 15, y + 27, 218, used / 10, used > 800 ? p.warn : p.accent, C_PANEL2);
+    y += 52;
+    if (!loraReady) {
+      ui::text(canvas, 10, y, tr("Insert cap and restart"), p.warn);
+    } else {
+      ui::text(canvas, 10, y, tr("LoRa ready"), p.ok);
+    }
   }
-  canvas.setTextColor((transportWifi||transportLora())&&radioReady?C_GREEN:C_ORANGE,C_BG);canvas.setCursor(12,115);
-  if(transportLora())printfUtf8("%s",loraReady?"LoRa ready":"LoRa radio absent");
-  else if(!transportWifi)printUtf8("ESP-NOW ready; radio channel 6");
-  else if(WiFi.status()==WL_CONNECTED)printfUtf8("LAN connected: %s",WiFi.localIP().toString().c_str());
-  else printUtf8("Wi-Fi not connected");
-  canvas.setTextColor(networkNotice[0]?C_ORANGE:C_MUTED,C_BG);canvas.setCursor(12,123);printUtf8(networkNotice[0]?networkNotice:"TAB back  |  Select restarts device");canvas.pushSprite(0,0);
+  ui::footer(canvas, p, networkNotice[0] ? networkNotice : tr("0 CHANGE BAND   ·   TAB BACK"));
+  canvas.pushSprite(0, 0);
 }
 
 static void drawWifiSetup() {
-  canvas.fillScreen(C_BG);canvas.fillRoundRect(8,8,224,119,12,C_PANEL);canvas.fillRoundRect(8,8,224,4,12,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(20,21);printUtf8("WI-FI NETWORK PASSWORD");
-  canvas.setTextColor(C_MUTED,C_PANEL);canvas.setCursor(20,45);printfUtf8("SSID: %.27s",wifiSsidDraft);
-  canvas.fillRoundRect(20,63,200,26,6,C_BG);canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(27,72);
-  for(size_t i=0;i<strlen(wifiPassDraft);i++)printUtf8('*');if(cursorOn)printUtf8('_');
-  canvas.setTextColor(C_MUTED,C_PANEL);canvas.setCursor(20,104);printUtf8("ENTER connect/save  |  TAB cancel");canvas.pushSprite(0,0);
+  const ui::Palette p = palette();
+  dialogTitle(p, tr("WI-FI NETWORK PASSWORD"));
+  canvas.fillRoundRect(24, 36, 192, 16, 4, C_PANEL2);
+  ui::textEllipsis(canvas, 30, 40, wifiSsidDraft, 29, p.ink);
+  ui::text(canvas, 24, 60, tr("Password"), p.muted);
+  canvas.fillRoundRect(24, 70, 192, 22, 4, C_PANEL2);
+  // Masked entry: the length is useful, the characters are not.
+  char mask[80];
+  size_t n = strlen(wifiPassDraft);
+  for (size_t i = 0; i < n && i < sizeof(mask) - 2; i++) mask[i] = '*';
+  mask[n < sizeof(mask) - 1 ? n : sizeof(mask) - 1] = '\0';
+  int tx = ui::text(canvas, 31, 77, mask, p.ink);
+  if (cursorOn) ui::text(canvas, tx, 77, "_", p.accent);
+  dialogFooter(p, tr("ENTER connect/save  |  TAB cancel"));
 }
 
 static void drawWifiScan() {
-  canvas.fillScreen(C_BG);canvas.fillRect(0,0,240,27,C_PANEL);canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8("CHOOSE WI-FI NETWORK");
-  canvas.setTextColor(C_MUTED,C_PANEL);canvas.setCursor(8,17);printUtf8(scanInProgress?(cancelScanRequested?"Cancelling scan...":"Scanning nearby networks..."):"UP/DOWN or W/S; 1-9 quick select");
-  if(scanInProgress){canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(20,58);printUtf8(cancelScanRequested?"Stopping scan...":"Scanning 2.4 GHz Wi-Fi...");}
-  else if(!scannedCount){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(14,51);printUtf8("No networks found. Press R to rescan.");}
-  else{
-    uint8_t first=scanSelected>5?scanSelected-5:0;uint8_t last=first+6;if(last>scannedCount)last=scannedCount;
-    int y=33;
-    for(uint8_t i=first;i<last;i++,y+=14){
-      bool selected=i==scanSelected;canvas.fillRoundRect(6,y-2,228,13,3,selected?C_PANEL2:C_BG);
-      canvas.setTextColor(selected?C_ACCENT:C_WHITE,selected?C_PANEL2:C_BG);canvas.setCursor(12,y);printfUtf8("%c%u %.16s",selected?'>':' ',i+1,scannedSsids[i]);
-      canvas.setTextColor(C_MUTED,selected?C_PANEL2:C_BG);canvas.setCursor(165,y);printfUtf8("%d dBm",scannedRssi[i]);
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  ui::header(canvas, p, tr("CHOOSE WI-FI NETWORK"), nullptr, p.muted);
+  ui::text(canvas, 10, 25,
+           scanInProgress ? (cancelScanRequested ? tr("Cancelling scan...") : tr("Scanning nearby networks..."))
+                          : tr("UP/DOWN or W/S; 1-9 quick select"),
+           scanInProgress ? p.accent : p.muted);
+  if (!scanInProgress) {
+    if (!scannedCount) {
+      ui::text(canvas, 12, 48, tr("No networks found. Press R to rescan."), p.warn);
+    } else {
+      uint8_t first = scanSelected > 5 ? scanSelected - 5 : 0;
+      uint8_t last = first + 6; if (last > scannedCount) last = scannedCount;
+      int y = 36;
+      for (uint8_t i = first; i < last; i++, y += 13) {
+        const bool selected = i == scanSelected;
+        if (selected) canvas.fillRoundRect(4, y - 1, ui::W - 8, 12, 3, C_PANEL2);
+        ui::text(canvas, 8, y, selected ? "\xE2\x96\xB6" : " ", selected ? p.accent : p.muted);
+        ui::textEllipsis(canvas, 18, y, scannedSsids[i], 24, selected ? p.ink : p.muted);
+        char dbm[12]; snprintf(dbm, sizeof(dbm), "%d DBM", scannedRssi[i]);
+        // Signal strength as bars as well as numbers: the number is precise, the
+        // bars are the part a user can compare at a glance.
+        const int bars = scannedRssi[i] > -55 ? 4 : scannedRssi[i] > -67 ? 3 : scannedRssi[i] > -78 ? 2 : 1;
+        for (int b = 0; b < 4; b++) {
+          const int hh = 2 + b * 2;
+          canvas.fillRect(186 + b * 5, y + 8 - hh, 3, hh, b < bars ? p.ok : C_PANEL2);
+        }
+        ui::textRight(canvas, 232, y, dbm, p.muted);
+      }
     }
   }
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,123);printUtf8("ENTER choose  |  TAB cancel  |  R rescan");canvas.pushSprite(0,0);
+  ui::footer(canvas, p, "ENTER choose   \xC2\xB7   R rescan   \xC2\xB7   TAB back");
+  canvas.pushSprite(0, 0);
 }
 
-static void drawPicker(bool language){
-  canvas.fillScreen(C_BG);canvas.fillRect(0,0,240,27,C_PANEL);canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8(language?"CHOOSE LANGUAGE":"CHOOSE KEYBOARD");
-  canvas.setTextColor(C_MUTED,C_PANEL);canvas.setCursor(8,17);printUtf8("1-5 select  |  ENTER save  |  TAB back");
-  for(uint8_t i=0;i<5;i++){uint8_t active=language?languageSelection:keyboardSelection;int y=37+i*16;bool selected=i==active;canvas.fillRoundRect(10,y-2,220,14,3,selected?C_PANEL2:C_BG);canvas.setTextColor(selected?C_ACCENT:C_WHITE,selected?C_PANEL2:C_BG);canvas.setCursor(18,y);printfUtf8("%c %u  %s",selected?'>':' ',i+1,language?POCKETCHAT_LANGUAGE_NAMES[i]:keyboardName(i));}
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(10,123);printUtf8("W/S or K/J select; ENTER save");canvas.pushSprite(0,0);
+static void drawPicker(bool language) {
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  ui::header(canvas, p, language ? tr("CHOOSE LANGUAGE") : tr("CHOOSE KEYBOARD"), nullptr, p.muted);
+  for (uint8_t i = 0; i < 5; i++) {
+    const uint8_t active = language ? languageSelection : keyboardSelection;
+    const int y = 28 + i * 15;
+    const bool selected = i == active;
+    if (selected) canvas.fillRoundRect(4, y - 2, ui::W - 8, 13, 4, C_PANEL2);
+    ui::text(canvas, 9, y, selected ? "\xE2\x96\xB6" : " ", selected ? p.accent : p.muted);
+    canvas.drawRoundRect(18, y, 9, 9, 2, selected ? p.accent : p.muted);
+    char key[2] = {(char)('1' + i), 0};
+    ui::text(canvas, 20, y + 1, key, selected ? p.accent : p.muted);
+    ui::textEllipsis(canvas, 32, y + 1, language ? POCKETCHAT_LANGUAGE_NAMES[i] : keyboardName(i), 22,
+                     selected ? p.ink : p.muted);
+    if (selected) ui::textRight(canvas, 232, y + 1, tr("ENTER save"), p.accent);
+  }
+  // The selected language and the selected keyboard must agree, or a Polish
+  // user gets a layout that cannot type Polish. Say which is which, here.
+  if (language) ui::text(canvas, 10, 106, tr("Language sets the keyboard too"), p.muted);
+  ui::footer(canvas, p, "1-5 or W/S   \xC2\xB7   TAB BACK");
+  canvas.pushSprite(0, 0);
 }
 static void handlePicker(const Keyboard_Class::KeysState &s,bool language){
   uint8_t &selection=language?languageSelection:keyboardSelection;
   if(s.tab){screenMode=MODE_SETTINGS;drawScreen();return;}
   bool up=keyUp(s),down=keyDown(s);if(up)selection=(selection+4)%5;else if(down)selection=(selection+1)%5;
   for(char c:s.word)if(c>='1'&&c<='5')selection=c-'1';
-  if(s.enter){if(language){languageId=languageSelection;prefs.putUChar("lang",languageId);}else{keyboardLayoutId=keyboardSelection;prefs.putUChar("kbd",keyboardLayoutId);}screenMode=MODE_SETTINGS;}
+  if(s.enter){
+    if(language){
+      languageId=languageSelection;prefs.putUChar("lang",languageId);
+      // A language whose letters the current layout cannot type is unusable:
+      // Polish with a US layout has no way to reach ą/ć/ę/ł/ń/ó/ś/ź/ż at all.
+      // Follow the language unless the user has picked a keyboard explicitly.
+      if(!prefs.getBool("kbdset",false)){
+        keyboardLayoutId=defaultKeyboardForLanguage(languageId);
+        keyboardSelection=keyboardLayoutId;
+        prefs.putUChar("kbd",keyboardLayoutId);
+      }
+    }else{
+      keyboardLayoutId=keyboardSelection;prefs.putUChar("kbd",keyboardLayoutId);
+      prefs.putBool("kbdset",true);   // an explicit choice now outranks the language
+    }
+    screenMode=MODE_SETTINGS;
+  }
   drawScreen();
 }
 
 static void drawAbout() {
-  canvas.fillScreen(C_BG); canvas.fillRect(0,0,240,27,C_PANEL); canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(8,5); printUtf8("POCKETCHAT");
-  canvas.setTextColor(C_WHITE,C_PANEL); canvas.setCursor(8,17); printfUtf8("v%s  /  %s", POCKETCHAT_VERSION, tr("ABOUT"));
-
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,33); printUtf8(tr("Author"));
-  canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,44); printUtf8(POCKETCHAT_AUTHOR);
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
 #if POCKETCHAT_BETA
-  // A beta has to say so where the user looks. It sits on the author row, not
-  // beside the version: "v2.6.0-beta.1 / O PROGRAMIE" already runs to x=182, so a
-  // marker there would collide with the Polish and French titles.
-  canvas.setTextColor(C_ORANGE,C_BG); canvas.setCursor(100,44); printUtf8("BETA");
+  ui::header(canvas, p, tr("ABOUT"), "BETA", p.warn);
+#else
+  ui::header(canvas, p, "ABOUT", nullptr, p.muted);
 #endif
-  canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,55); printUtf8(POCKETCHAT_REPO);
-
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,71); printUtf8(tr("PlatformIO + M5Cardputer"));
-  canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,84); printUtf8("MIT License");
-
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,96); printUtf8(tr("Cardputer / Cardputer-Adv"));
-
-  // The classic Cardputer is supported by the same build but has not been run.
-  canvas.fillRoundRect(6,107,228,23,5,C_PANEL2);
-  canvas.setTextColor(C_ORANGE,C_PANEL2); canvas.setCursor(12,111); printUtf8(tr("Classic Cardputer UNTESTED"));
-  canvas.setTextColor(C_MUTED,C_PANEL2); canvas.setCursor(12,121); printUtf8(tr("Only the Adv was tested"));
-  canvas.pushSprite(0,0);
+  int y = 31;
+  // Every line is measured from the previous one: the version string is the
+  // longest thing on the screen and used to run into the title next to it.
+  int x = ui::text(canvas, 12, y, "POCKETCHAT", p.ink);
+  char versionText[32];
+  snprintf(versionText, sizeof(versionText), "v%s", POCKETCHAT_VERSION);
+  ui::text(canvas, x + 8, y, versionText, p.accent);
+  y += 12;
+  x = ui::text(canvas, 12, y, POCKETCHAT_AUTHOR, p.muted);
+#if POCKETCHAT_BETA
+  // A beta has to say so where the user looks: a chip beside the author, and
+  // the header already carries it for anyone skimming.
+  x += 8;
+  canvas.drawRoundRect(x, y - 2, 28, 11, 5, p.warn);
+  ui::text(canvas, x + 4, y, "BETA", p.warn);
+#endif
+  y += 12;
+  x = ui::text(canvas, 12, y, "MIT", p.muted);
+  x = ui::text(canvas, x + 6, y, "\xC2\xB7", p.muted);
+  ui::text(canvas, x + 6, y, "2026", p.muted);
+  y += 12;
+  ui::text(canvas, 12, y, "GITHUB/JACOBIKSON/POCKETCHAT", p.accent);
+  y += 14;
+  canvas.fillRoundRect(8, y, ui::W - 16, 24, 4, C_PANEL);
+  canvas.fillRect(8, y, 2, 24, p.warn);
+  ui::text(canvas, 15, y + 3, tr("Classic Cardputer UNTESTED"), p.warn);
+  ui::text(canvas, 15, y + 12, tr("Only the Adv was tested"), p.muted);
+  ui::footer(canvas, p, "TAB BACK");
+  canvas.pushSprite(0, 0);
 }
 
 static void handleAboutKeys(const Keyboard_Class::KeysState &s) {
@@ -525,25 +691,27 @@ static void handleAboutKeys(const Keyboard_Class::KeysState &s) {
 }
 
 static void drawSettings() {
-  canvas.fillScreen(C_BG); canvas.fillRect(0,0,240,27,C_PANEL); canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(8,5); printUtf8("POCKETCHAT");
-  canvas.setTextColor(C_WHITE,C_PANEL); canvas.setCursor(8,17); printUtf8("SETTINGS  /  TAB TO CLOSE");
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,32); printUtf8("1 PUBLIC ROOM");
-  canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(113,32); printUtf8(isPrivateRoom()?"PRIVATE":roomName());
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,45); printUtf8("2 CREATE PRIVATE ROOM");
-  canvas.setCursor(10,58); printUtf8("3 JOIN WITH INVITE CODE");
-  canvas.setCursor(10,71); printUtf8("4 THEME"); canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(83,71); printUtf8(THEME_NAMES[themeId%THEME_COUNT]);
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,84); printUtf8("5 CHANGE NICK");
-  canvas.setCursor(10,97); printUtf8("6 SOUND"); canvas.setTextColor(soundOn?C_GREEN:C_MUTED,C_BG); canvas.setCursor(83,97); printUtf8(soundOn?"ON":"OFF");
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,110); printUtf8("7 NETWORK");
-  canvas.setTextColor(C_ORANGE,C_BG); canvas.setCursor(92,110); printUtf8(transportWifi?"WI-FI LAN":"ESP-NOW");
-  canvas.setTextColor(C_ORANGE,C_BG); canvas.setCursor(92,110); printUtf8(transportLora()?"LORA":(transportWifi?"WI-FI LAN":"ESP-NOW"));
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  ui::header(canvas, p, tr("SETTINGS"), nullptr, p.muted);
+  // Seven rows at 12 px pitch. Ten would be unreadable at this size, so the
+  // three keys that need no value shown live in the hint line — they are still
+  // live, and the hint is where a user looks for "what else can I press".
+  int y = 27;
+  ui::row(canvas, p, y, '1', tr("PUBLIC ROOM"), isPrivateRoom() ? tr("PRIVATE") : roomName(), true); y += 12;
+  ui::row(canvas, p, y, '2', tr("CREATE PRIVATE ROOM"), nullptr, false); y += 12;
+  ui::row(canvas, p, y, '3', tr("JOIN WITH CODE"), nullptr, false); y += 12;
+  ui::row(canvas, p, y, '4', tr("THEME"), THEME_NAMES[themeId % THEME_COUNT], false); y += 12;
+  ui::row(canvas, p, y, '5', tr("NICKNAME"), nickname, false); y += 12;
+  ui::row(canvas, p, y, '6', tr("SOUND"), soundOn ? "ON" : "OFF", false, false, soundOn ? p.ok : 0); y += 12;
+  ui::row(canvas, p, y, '7', tr("NETWORK"), transportLora() ? "LORA" : (transportWifi ? "WI-FI LAN" : "ESP-NOW"),
+          false, false, p.ok);
 #if POCKETCHAT_ADMIN
-  canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,123); printUtf8("8 ADMIN PANEL");
+  ui::footer(canvas, p, "8 ADMIN   0 ABOUT");
 #else
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(10,123);printUtf8("8 LANG  9 KEYS  0");
+  ui::footer(canvas, p, "8 LANG   9 KEYS   0 ABOUT");
 #endif
-  canvas.pushSprite(0,0);
+  canvas.pushSprite(0, 0);
 }
 
 #if POCKETCHAT_ADMIN
@@ -591,92 +759,176 @@ static void drawAdminUsers() {
 #endif
 
 static void drawFiles() {
-  canvas.fillScreen(C_BG);canvas.fillRect(0,0,240,27,C_PANEL);canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8("WI-FI FILE TRANSFER");
-  canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);printfUtf8("PIN %06lu  %.19s",(unsigned long)fileTransferPin,currentSdDir.c_str());
-  if(!transportWifi||WiFi.status()!=WL_CONNECTED){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("Connect to Wi-Fi LAN first.");}
-  if(transportLora()){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("LoRa cannot carry files.");canvas.setCursor(12,50);printUtf8("Switch to Wi-Fi LAN to transfer.");}
-  else if(!transportWifi||WiFi.status()!=WL_CONNECTED){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("Connect to Wi-Fi LAN first.");}
-  else if(!sdReady){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,37);printUtf8("Insert card, press R to retry.");}
-  else if(sdEntries.empty()){canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(12,38);printUtf8("Folder is empty.");}
-  else {
-    size_t first=sdFileSelection>4?sdFileSelection-4:0;size_t last=first+5;if(last>sdEntries.size())last=sdEntries.size();
-    int y=35;for(size_t i=first;i<last;i++,y+=14){bool selected=i==sdFileSelection;canvas.fillRoundRect(6,y-2,228,13,3,selected?C_PANEL2:C_BG);canvas.setTextColor(selected?C_ACCENT:C_WHITE,selected?C_PANEL2:C_BG);canvas.setCursor(12,y);printfUtf8("%c%u %c%.22s",selected?'>':' ',(unsigned)(i+1),sdEntries[i].isDirectory?'D':' ',sdEntries[i].name.c_str());}
-  }
-  canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(8,108);printUtf8("D=folder; ENTER opens or selects file.");
-  canvas.setTextColor(fileStatus[0]?C_ORANGE:C_MUTED,C_BG);canvas.setCursor(8,120);printfUtf8("%.37s",fileStatus[0]?fileStatus:"R refresh; W/S/arrows; ENTER open/select");
-  canvas.pushSprite(0,0);
-}
-static void drawFileTarget() {
-  canvas.fillScreen(C_BG);canvas.fillRect(0,0,240,27,C_PANEL);canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(8,5);printUtf8("SEND FILE TO");
-  canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(8,17);printfUtf8("%.24s",selectedFilePath.c_str());
-  if(!filePeerCount){canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(12,48);printUtf8("No active Wi-Fi peers here.");canvas.setCursor(12,62);printUtf8("Peer must open /files first.");}
-  else {int first=filePeerSelection>4?filePeerSelection-4:0;int last=first+5;if(last>filePeerCount)last=filePeerCount;int y=37;
-    for(int row=first;row<last;row++,y+=16){Participant &u=participants[filePeerIndexes[row]];bool selected=row==filePeerSelection;canvas.fillRoundRect(6,y-2,228,14,3,selected?C_PANEL2:C_BG);canvas.setTextColor(selected?C_ACCENT:C_WHITE,selected?C_PANEL2:C_BG);canvas.setCursor(12,y);printfUtf8("%c %.15s",selected?'>':' ',u.nick);canvas.setTextColor(C_MUTED,selected?C_PANEL2:C_BG);canvas.setCursor(155,y);printfUtf8("%u.%u.%u.%u",u.ip[0],u.ip[1],u.ip[2],u.ip[3]);}
-  }
-  canvas.setTextColor(C_ORANGE,C_BG);canvas.setCursor(8,108);printfUtf8("%.36s",fileStatus);canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(8,124);printUtf8("W/S/arrows select; ENTER; TAB back");canvas.pushSprite(0,0);
-}
-static void drawFilePin() {
-  canvas.fillScreen(C_BG);canvas.fillRoundRect(8,8,224,119,12,C_PANEL);canvas.fillRoundRect(8,8,224,4,12,C_ACCENT);
-  canvas.setTextSize(1);canvas.setTextColor(C_ACCENT,C_PANEL);canvas.setCursor(20,22);printUtf8("CONFIRM RECEIVER PIN");
-  if(filePeerCount&&filePeerSelection<filePeerCount){Participant &u=participants[filePeerIndexes[filePeerSelection]];canvas.setTextColor(C_WHITE,C_PANEL);canvas.setCursor(20,42);printfUtf8("Peer: %.24s",u.nick);}
-  canvas.setTextColor(C_MUTED,C_PANEL);canvas.setCursor(20,56);printfUtf8("File: %.28s",selectedFilePath.c_str());
-  canvas.setCursor(20,68);printUtf8("Enter receiver's 6-digit PIN:");
-  canvas.fillRoundRect(20,79,200,23,6,C_BG);canvas.setTextColor(C_WHITE,C_BG);canvas.setCursor(30,86);printUtf8(filePinDraft);printUtf8("_");
-  canvas.setTextColor(C_ORANGE,C_PANEL);canvas.setCursor(20,108);printfUtf8("%.31s",fileStatus);canvas.setTextColor(C_MUTED,C_PANEL);canvas.setCursor(20,120);printUtf8("ENTER send  |  TAB cancel");canvas.pushSprite(0,0);
-}
-
-static void drawChat() {
-  canvas.fillScreen(C_BG); canvas.fillRect(0,0,240,27,C_PANEL); canvas.fillRect(0,26,240,1,C_ACCENT);
-  canvas.setTextSize(1); canvas.setTextColor(C_ACCENT,C_PANEL); canvas.setCursor(7,5); printUtf8("POCKETCHAT");
-  canvas.setTextColor(C_WHITE,C_PANEL); canvas.setCursor(99,5); printfUtf8("#%s",roomName());
-  bool online=peerSeen&&(millis()-lastPeerMs<30000UL);
-  uint16_t stateColor=!radioReady?(transportWifi&&wifiSsid[0]?C_ORANGE:C_RED):(online?C_GREEN:C_ORANGE);
-  canvas.fillCircle(230,10,3,stateColor);canvas.setTextColor(stateColor,C_PANEL);canvas.setCursor(190,17);
-  printUtf8(!radioReady?(transportWifi?(wifiSsid[0]?"CONNECT":"SET WIFI"):"RADIO!"):(online?"ONLINE":"READY"));
-  canvas.setTextColor(C_MUTED,C_PANEL); canvas.setCursor(7,17);
-#if POCKETCHAT_ADMIN
-  if(transportLora())printfUtf8("LORA %s / @ADMIN",lora::profile(loraRegion).name);
-  else if(transportWifi)printUtf8(adminActive?"WI-FI LAN / @ADMIN":"WI-FI LAN / OWNER");
-  else printUtf8(adminActive?"ESP-NOW 6 / @ADMIN":"ESP-NOW 6 / OWNER");
-#else
-  if(transportLora())printfUtf8("LORA %s / @%.6s",lora::profile(loraRegion).name,nickname);
-  else if(transportWifi)printfUtf8("WI-FI LAN / @%.10s",nickname);
-  else printfUtf8("ESP-NOW 6 / @%.10s",nickname);
-#endif
-  int indexes[HISTORY_SIZE]; int total=0;
-  for(int i=0;i<historyCount;i++) if(history[i].roomId==roomId) indexes[total++]=i;
-  int maxBack=total>VISIBLE_MESSAGES?total-VISIBLE_MESSAGES:0; if(scrollBack>maxBack) scrollBack=maxBack;
-  if(scrollBack){canvas.setTextColor(C_ORANGE,C_PANEL);canvas.setCursor(166,5);printfUtf8("^ %u",scrollBack);}
-  int end=total-scrollBack; int start=end>VISIBLE_MESSAGES?end-VISIBLE_MESSAGES:0;
-  int y=32;
-  for(int j=start;j<end;j++){
-    HistoryMessage &m=history[indexes[j]]; uint16_t card=m.adminNotice?0x6200:(m.mine?(themeId%THEME_COUNT==1?0x290B:(themeId%THEME_COUNT==6?0xCFF3:0x1050)):C_PANEL);
-    canvas.fillRoundRect(6,y,228,27,5,card); if(m.adminNotice)canvas.drawRoundRect(6,y,228,27,5,C_ORANGE); canvas.setTextColor(m.adminNotice?C_ORANGE:(m.mine?C_ACCENT:nickColor(m.nick)),card); canvas.setCursor(12,y+2);
-    char shownNick[16];snprintf(shownNick,sizeof(shownNick),"%.15s",m.adminNotice?"SIGNED ADMIN":m.nick);printUtf8(shownNick);
-    canvas.setTextColor(C_WHITE,card);canvas.setCursor(12,y+11);char line1[80],line2[80];size_t chars=utf8Count(m.text);utf8CopyChars(m.text,0,36,line1,sizeof(line1));printUtf8(line1);
-    if(chars>36){canvas.setCursor(12,y+19);utf8CopyChars(m.text,36,36,line2,sizeof(line2));printUtf8(line2);} y+=28;
-  }
-  if(total==0){canvas.setTextColor(C_MUTED,C_BG);canvas.setCursor(13,48);printUtf8("This room is quiet.");canvas.setCursor(13,62);printUtf8("TAB: settings    UP/DOWN: history");}
-  if(transportLora()&&loraReady){
-    // Airtime budget, stated plainly: queue depth and, when a message has to
-    // wait, roughly how long. The regulation, not a bug, is what causes the wait.
-    const lora::Status ls=lora::status();
-    const uint8_t q=lora::queued();
-    canvas.setTextColor(q?C_ORANGE:C_MUTED,C_BG);canvas.setCursor(8,107);
-    if(q){
-      const uint32_t waitMs=lora::msUntilSendable(sizeof(WirePacket));
-      if(waitMs==UINT32_MAX)printfUtf8("Queued %u; frame too large for band",(unsigned)q);
-      else printfUtf8("Queued %u/%u  ~%lus",(unsigned)q,(unsigned)lora::queueCapacity(),(unsigned long)(waitMs/1000UL));
-    }else{
-      printfUtf8("LoRa %s  TX %lu  RX %lu",lora::profile(loraRegion).name,(unsigned long)ls.sent,(unsigned long)ls.received);
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  char pin[24]; snprintf(pin, sizeof(pin), "PIN %06lu", (unsigned long)fileTransferPin);
+  ui::header(canvas, p, tr("FILES"), pin, p.accent);
+  ui::text(canvas, 10, 25, currentSdDir.c_str(), p.muted);
+  const char *blocked = nullptr;
+  if (transportLora()) blocked = tr("LoRa cannot carry files.");
+  else if (!transportWifi || WiFi.status() != WL_CONNECTED) blocked = tr("Connect to Wi-Fi LAN first.");
+  else if (!sdReady) blocked = tr("Insert card, press R to retry.");
+  if (blocked) {
+    canvas.fillRoundRect(8, 38, ui::W - 16, 24, 4, C_PANEL);
+    canvas.fillRect(8, 38, 2, 24, p.warn);
+    ui::textEllipsis(canvas, 15, 47, blocked, 33, p.warn);
+    if (transportLora()) ui::text(canvas, 15, 56, tr("Switch to Wi-Fi LAN to transfer."), p.muted);
+  } else if (sdEntries.empty()) {
+    ui::text(canvas, 12, 44, tr("Folder is empty."), p.muted);
+  } else {
+    size_t first = sdFileSelection > 4 ? sdFileSelection - 4 : 0;
+    size_t last = first + 5; if (last > sdEntries.size()) last = sdEntries.size();
+    int y = 37;
+    for (size_t i = first; i < last; i++, y += 13) {
+      const bool selected = i == sdFileSelection;
+      if (selected) canvas.fillRoundRect(4, y - 1, ui::W - 8, 12, 3, C_PANEL2);
+      // A directory gets a marker, a file gets its size — so the list answers
+      // "what am I about to send" without opening anything.
+      if (sdEntries[i].isDirectory) ui::text(canvas, 8, y, "DIR", selected ? p.accent : p.muted);
+      else ui::text(canvas, 8, y, "TXT", selected ? p.accent : p.muted);
+      ui::textEllipsis(canvas, 32, y, sdEntries[i].name.c_str(), 30, selected ? p.ink : p.muted);
     }
   }
-  canvas.fillRoundRect(5,119,230,13,4,C_PANEL2);canvas.setTextColor(C_ACCENT,C_PANEL2);canvas.setCursor(10,122);printfUtf8("%s>",utf8Tail(nickname,10));
-  canvas.setTextColor(C_WHITE,C_PANEL2);size_t maxVisible=19;size_t offset=utf8Count(inputLine)>maxVisible?utf8Count(inputLine)-maxVisible:0;char visible[80];utf8CopyChars(inputLine,offset,maxVisible,visible,sizeof(visible));
-  canvas.setCursor(10+(utf8Count(nickname)+1)*6,122);printUtf8(visible);if(cursorOn)printUtf8("_");
-  canvas.pushSprite(0,0);
+  if (fileStatus[0]) ui::textEllipsis(canvas, 10, 100, fileStatus, 37, p.warn);
+  else ui::text(canvas, 10, 100, tr("R refresh   ·   ENTER open"), p.muted);
+  ui::footer(canvas, p, "D FOLDER   \xC2\xB7   TAB BACK");
+  canvas.pushSprite(0, 0);
+}
+static void drawFileTarget() {
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  ui::header(canvas, p, tr("SEND FILE TO"), nullptr, p.muted);
+  ui::textEllipsis(canvas, 10, 25, selectedFilePath.c_str(), 37, p.accent);
+  if (!filePeerCount) {
+    canvas.fillRoundRect(8, 40, ui::W - 16, 24, 4, C_PANEL);
+    canvas.fillRect(8, 40, 2, 24, p.warn);
+    ui::textEllipsis(canvas, 15, 49, tr("No active Wi-Fi peers here."), 33, p.warn);
+    ui::text(canvas, 15, 58, tr("Peer must open /files first."), p.muted);
+  } else {
+    int first = filePeerSelection > 4 ? filePeerSelection - 4 : 0;
+    int last = first + 5; if (last > filePeerCount) last = filePeerCount;
+    int y = 37;
+    for (int row = first; row < last; row++, y += 13) {
+      const Participant &u = participants[filePeerIndexes[row]];
+      const bool selected = row == filePeerSelection;
+      if (selected) canvas.fillRoundRect(4, y - 1, ui::W - 8, 12, 3, C_PANEL2);
+      ui::textEllipsis(canvas, 8, y, u.nick, 16, selected ? p.accent : p.ink);
+      char ip[24]; snprintf(ip, sizeof(ip), "%u.%u.%u.%u", u.ip[0], u.ip[1], u.ip[2], u.ip[3]);
+      ui::textRight(canvas, 232, y, ip, p.muted);
+    }
+  }
+  if (fileStatus[0]) ui::textEllipsis(canvas, 10, 100, fileStatus, 37, p.warn);
+  ui::footer(canvas, p, "ENTER SELECT   \xC2\xB7   TAB BACK");
+  canvas.pushSprite(0, 0);
+}
+static void drawFilePin() {
+  const ui::Palette p = palette();
+  dialogTitle(p, tr("CONFIRM RECEIVER PIN"));
+  if (filePeerCount && filePeerSelection < filePeerCount) {
+    const Participant &u = participants[filePeerIndexes[filePeerSelection]];
+    ui::text(canvas, 24, 40, tr("Peer:"), p.muted);
+    ui::textEllipsis(canvas, 60, 40, u.nick, 22, p.ink);
+  }
+  ui::text(canvas, 24, 52, tr("File:"), p.muted);
+  ui::textEllipsis(canvas, 60, 52, selectedFilePath.c_str(), 22, p.ink);
+  ui::text(canvas, 24, 66, tr("6-digit PIN from the receiver"), p.muted);
+  canvas.fillRoundRect(24, 76, 100, 20, 4, C_PANEL2);
+  int tx = ui::text(canvas, 34, 82, filePinDraft, p.ink);
+  if (cursorOn) ui::text(canvas, tx, 82, "_", p.accent);
+  if (fileStatus[0]) ui::textEllipsis(canvas, 24, 100, fileStatus, 33, p.warn);
+  dialogFooter(p, tr("ENTER send  |  TAB cancel"));
+}
+
+// ── chat ──────────────────────────────────────────────────────────────────
+// Header line 1 is identity (brand, then the room), line 2 is the link. The
+// status owns the right of line 1 alone, so no two strings can collide whatever
+// length a translation gives them.
+static void drawChat() {
+  const ui::Palette p = palette();
+  canvas.fillScreen(p.bg);
+  ui::header(canvas, p, nullptr, nullptr, p.muted);
+  int hx = ui::text(canvas, 10, 3, "POCKETCHAT", p.muted);
+  hx = ui::text(canvas, hx + 5, 3, "#", p.accent);
+  ui::textEllipsis(canvas, hx, 3, roomName(), 12, p.ink);
+
+  const bool online = peerSeen && (millis() - lastPeerMs < 30000UL);
+  const char *link = transportLora() ? (loraReady ? "LORA" : tr("NO CAP"))
+                   : transportWifi ? "WI-FI LAN" : "ESP-NOW";
+  int lx = ui::text(canvas, 10, 12, link, p.muted);
+  if (transportLora()) { lx = ui::text(canvas, lx + 4, 12, lora::profile(loraRegion).name, p.muted); }
+  lx = ui::text(canvas, lx + 4, 12, "\xC2\xB7", p.muted);
+  ui::textEllipsis(canvas, lx + 4, 12, nickname, 10, p.accent);
+
+  // A dot only when a peer is actually there; "READY" alone is not news.
+  const char *state = !radioReady ? (transportWifi ? (wifiSsid[0] ? tr("NO LINK") : "SET WIFI") : "NO RADIO")
+                                 : (online ? "ONLINE" : "READY");
+  const uint16_t stateColor = !radioReady ? p.warn : (online ? p.ok : p.muted);
+  ui::textRight(canvas, 218, 3, state, stateColor);
+  canvas.fillRect(222, 4, 5, 5, stateColor);
+  if (scrollBack) ui::textRight(canvas, 218, 12, "^", p.warn);
+  canvas.fillRect(0, ui::HAIRLINE_Y, ui::W, 1, p.panel2);
+
+  int indexes[HISTORY_SIZE]; int total = 0;
+  for (int i = 0; i < historyCount; i++) if (history[i].roomId == roomId) indexes[total++] = i;
+  const int maxBack = total > VISIBLE_MESSAGES ? total - VISIBLE_MESSAGES : 0;
+  if (scrollBack > maxBack) scrollBack = maxBack;
+  const int end = total - scrollBack;
+  const int start = end > VISIBLE_MESSAGES ? end - VISIBLE_MESSAGES : 0;
+  int y = ui::BODY_TOP;
+  for (int j = start; j < end; j++) {
+    const HistoryMessage &m = history[indexes[j]];
+    const int h = 22;
+    canvas.fillRoundRect(8, y, ui::W - 16, h, 4, m.mine ? C_PANEL2 : C_PANEL);
+    if (m.adminNotice) canvas.fillRect(8, y, 2, h, p.warn);
+    ui::textEllipsis(canvas, 15, y + 2,
+                     m.adminNotice ? tr("SIGNED ADMIN") : m.nick, 18,
+                     m.adminNotice ? p.warn : (m.mine ? p.accent : p.muted));
+    ui::textEllipsis(canvas, 15, y + 11, m.text, 32, m.adminNotice ? p.warn : p.ink);
+    y += h + 2;
+  }
+  if (total == 0) {
+    ui::text(canvas, 14, 40, tr("This room is quiet."), p.muted);
+    ui::text(canvas, 14, 52, tr("TAB: settings    Fn+; / Fn+. : history"), p.muted);
+  }
+
+  // The airtime line. On LoRa the queue is the thing to watch; elsewhere the
+  // row stays empty rather than showing a row of zeroes.
+  if (transportLora() && loraReady) {
+    const lora::Status ls = lora::status();
+    const uint8_t q = lora::queued();
+    if (q) {
+      const uint32_t waitMs = lora::msUntilSendable(sizeof(WirePacket));
+      int qx = ui::text(canvas, 10, 100, tr("QUEUE"), p.warn);
+      qx = ui::text(canvas, qx + 4, 100, String(q).c_str(), p.warn);
+      ui::text(canvas, qx, 100, "/", p.warn);
+      qx = ui::text(canvas, qx + 4, 100, String(lora::queueCapacity()).c_str(), p.warn);
+      qx = ui::text(canvas, qx + 4, 100, "\xC2\xB7", p.muted);
+      if (waitMs == UINT32_MAX) ui::text(canvas, qx + 4, 100, tr("FRAME TOO LARGE"), p.bad);
+      else {
+        char wait[24]; snprintf(wait, sizeof(wait), "NEXT IN ~%lus", (unsigned long)(waitMs / 1000UL));
+        ui::text(canvas, qx + 4, 100, wait, p.muted);
+      }
+    } else {
+      char line[48];
+      snprintf(line, sizeof(line), "TX %lu  RX %lu", (unsigned long)ls.sent, (unsigned long)ls.received);
+      int txx = ui::text(canvas, 10, 100, "TX", p.muted);
+      (void)txx;
+      ui::text(canvas, 10, 100, line, p.muted);
+    }
+  }
+
+  // Composer: the nick in accent, the caret live.
+  canvas.fillRoundRect(6, 112, ui::W - 12, 15, 4, C_PANEL2);
+  canvas.fillRect(6, 113, 2, 13, C_ACCENT);
+  const size_t maxVisible = 19;
+  char visible[80];
+  const size_t offset = utf8Count(inputLine) > maxVisible ? utf8Count(inputLine) - maxVisible : 0;
+  utf8CopyChars(inputLine, offset, maxVisible, visible, sizeof(visible));
+  int cx = ui::text(canvas, 13, 116, nickname, p.accent);
+  cx = ui::text(canvas, cx + 3, 116, ">", p.muted);
+  cx = ui::text(canvas, cx + 3, 116, visible, p.ink);
+  if (cursorOn) ui::text(canvas, cx, 116, "_", p.accent);
+  canvas.pushSprite(0, 0);
 }
 
 static void drawScreen(){
@@ -1392,7 +1644,15 @@ void setup(){
     else transport=prefs.getBool("wifi",false)?TRANSPORT_WIFI:TRANSPORT_ESPNOW;
     transportWifi=(transport==TRANSPORT_WIFI);
   }
-  themeId=prefs.getUChar("theme",0)%THEME_COUNT;soundOn=prefs.getBool("sound",false);languageId=prefs.getUChar("lang",LANG_EN)%LANG_COUNT;languageSelection=languageId;keyboardLayoutId=prefs.getUChar("kbd",0)%5;keyboardSelection=keyboardLayoutId;applyTheme();
+  themeId=prefs.getUChar("theme",0)%THEME_COUNT;soundOn=prefs.getBool("sound",false);languageId=prefs.getUChar("lang",LANG_EN)%LANG_COUNT;languageSelection=languageId;keyboardLayoutId=prefs.getUChar("kbd",defaultKeyboardForLanguage(languageId))%5;
+  // Installs from before the language picked a keyboard: "kbd" was stored but
+  // never deliberately chosen, so a stored US layout with Polish selected has
+  // to be corrected once, or Polish letters stay unreachable for that user.
+  if(!prefs.getBool("kbdset",false)){
+    keyboardLayoutId=defaultKeyboardForLanguage(languageId);
+    prefs.putUChar("kbd",keyboardLayoutId);
+  }
+  keyboardSelection=keyboardLayoutId;applyTheme();
   uint32_t storedRoom=prefs.getUInt("room",0);String storedCode=prefs.getString("pcode","");
   char normalized[CODE_LEN+1];uint32_t checkId;uint8_t key[32];
   if((storedRoom&0x80000000UL)&&normalizeCode(storedCode.c_str(),normalized)&&deriveRoomKey(normalized,&checkId,key)&&checkId==storedRoom){roomId=storedRoom;snprintf(privateCode,sizeof(privateCode),"%s",normalized);memcpy(privateKey,key,32);hasPrivateKey=true;}
