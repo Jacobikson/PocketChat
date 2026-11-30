@@ -469,15 +469,15 @@ static void drawAbout() {
   canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,44); printUtf8(POCKETCHAT_AUTHOR);
   canvas.setTextColor(C_ACCENT,C_BG); canvas.setCursor(10,55); printUtf8(POCKETCHAT_REPO);
 
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,71); printUtf8(tr("Built with PlatformIO and M5Cardputer"));
+  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,71); printUtf8(tr("PlatformIO + M5Cardputer"));
   canvas.setTextColor(C_WHITE,C_BG); canvas.setCursor(10,84); printUtf8("MIT License");
 
-  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,96); printUtf8(tr("Works on Cardputer-Adv and Cardputer"));
+  canvas.setTextColor(C_MUTED,C_BG); canvas.setCursor(10,96); printUtf8(tr("Cardputer / Cardputer-Adv"));
 
   // The classic Cardputer is supported by the same build but has not been run.
   canvas.fillRoundRect(6,107,228,23,5,C_PANEL2);
-  canvas.setTextColor(C_ORANGE,C_PANEL2); canvas.setCursor(12,111); printUtf8(tr("Cardputer (classic) is UNTESTED"));
-  canvas.setTextColor(C_MUTED,C_PANEL2); canvas.setCursor(12,121); printUtf8(tr("Adv build tested; keyboard layout may differ"));
+  canvas.setTextColor(C_ORANGE,C_PANEL2); canvas.setCursor(12,111); printUtf8(tr("Classic Cardputer UNTESTED"));
+  canvas.setTextColor(C_MUTED,C_PANEL2); canvas.setCursor(12,121); printUtf8(tr("Only the Adv was tested"));
   canvas.pushSprite(0,0);
 }
 
