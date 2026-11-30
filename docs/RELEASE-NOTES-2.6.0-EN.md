@@ -55,9 +55,12 @@ Not verified: that the SX1262 initialises on a real cap, that the antenna switch
 | Field | Value |
 | --- | --- |
 | File | `PocketChat-Cardputer-ADV.bin` (app-only) |
-| Version | 2.6.0 |
+| Size | 1,125,376 bytes |
+| SHA-256 | `1f65dfc0d0383f62267aa4f7738f397d723dd0d57280843cb7857b28af016bf9` |
 
-Size and SHA-256 are filled in from `release/SHA256SUMS.txt` after the image is built; see that file for the exact values of this build.
+Built and validated by CI (participant boundary check, app-only ESP32-S3 image check, checksum and validation hash in `esptool image-info`). The bytes were checked directly for the LoRa strings (`EU868`, `US915`, `LoRa cap not detected`, the queue format) and for `2.6.0`.
+
+**Not flashed, and LoRa has never carried a frame between two devices.**
 
 ## Unchanged
 
