@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.5.0 — About, themes, classic Cardputer
+
+- **About screen** — Settings → `0`. Shows the author (Jacobikson), repository, version, MIT licence, and the hardware-support note. Translated into all five languages. Closes with TAB or ENTER.
+- **Seven themes** — `MIDNIGHT`, `VIOLET`, `FOREST` (existing), plus `EMBER`, `OCEAN`, `TERMINAL`, and `DAYLIGHT`, a light theme. A single `THEME_COUNT` constant now drives the table, the cycle key and the clamped load, so the old hard-coded `% 3` cannot drift out of sync again. The normal-text colour became a palette entry: on `DAYLIGHT` it flips to dark ink instead of drawing white on near-white.
+- **Classic Cardputer** — the same image is intended to run on the non-Adv model. The pinned `M5Cardputer` 1.1.1 already picks the keyboard driver from `M5.getBoard()`, so no model-specific code was needed; the detected board is logged at boot for bug reports.
+- **Not verified** — the classic Cardputer has not been run: no unit was available. The About screen, `README`, `STATUS.md` and these notes all say so.
+
+Image: 1,098,320 bytes, SHA-256 `21e257dd…68b8`.
+
+### Build and release plumbing
+
+- The build step publishes compiler errors as `::error` annotations; job logs are not downloadable in every environment, and this made a failing build diagnosable instead of guessed at.
+- `build.yml` runs the build check on **every** pull request. Its path filter used to skip the required check on documentation-only changes, which left the branch ruleset blocking the merge with nothing to satisfy it.
+- `refresh-release.yml` pushes `release/refresh` and opens a pull request instead of pushing to `main`. The ruleset on `main` has no bypass actors, so a bot push could never satisfy a required check that only appears after that push — every refresh since the ruleset was added had been failing at the commit step while the build passed.
+
 ## 2.4.0 — participant release
 
 - Verified on physical Cardputer-Adv: landscape display, interface navigation, chat, and text entry including the `w`/`s`/`j`/`k` fix.

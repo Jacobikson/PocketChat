@@ -1,6 +1,8 @@
-# PocketChat — instrukcja dla M5Stack Cardputer-Adv
+# PocketChat — instrukcja dla M5Stack Cardputer
 
-PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer-Adv**. Działa bez internetu i bez serwera — urządzenia rozmawiają bezpośrednio ze sobą przez ESP-NOW albo przez lokalną sieć Wi-Fi.
+PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer** (klasyczny i Cardputer-Adv). Działa bez internetu i bez serwera — urządzenia rozmawiają bezpośrednio ze sobą przez ESP-NOW albo przez lokalną sieć Wi-Fi.
+
+> **Uwaga:** całość była rozwijana i sprawdzana wyłącznie na **Cardputerze-Adv**. Klasyczny Cardputer jest obsługiwany przez ten sam obraz, ale **nie został przetestowany** — nie było takiego urządzenia pod ręką.
 
 Ten dokument opisuje **aplikację uczestnika**. [English README](../README.md) · [README po polsku](../README_PL.md) · [Publikacja](../docs/PUBLISHING.md) · [Historia zmian](../CHANGELOG.md)
 
@@ -18,8 +20,11 @@ Instaluj **tylko obraz aplikacji (app-only)**. Nie używaj obrazu merged/full-fl
 1. Ustaw nick w ustawieniach.
 2. Wybierz język interfejsu: English (domyślnie), Polski, Deutsch, Español, Français.
 3. Wybierz układ wejścia: US QWERTY, PL Programisty, DE QWERTZ, ES QWERTY, FR AZERTY.
-4. Wybierz tryb połączenia: ESP-NOW albo Wi-Fi LAN.
-5. Wejdź do pokoju publicznego `OGOLNY 1`, `OGOLNY 2` lub `OGOLNY 3`.
+4. Wybierz motyw (klawisz `4` w ustawieniach): `MIDNIGHT`, `VIOLET`, `FOREST`, `EMBER`, `OCEAN`, `TERMINAL` oraz jasny `DAYLIGHT`.
+5. Wybierz tryb połączenia: ESP-NOW albo Wi-Fi LAN.
+6. Wejdź do pokoju publicznego `OGOLNY 1`, `OGOLNY 2` lub `OGOLNY 3`.
+
+Klawisz `0` w ustawieniach otwiera ekran **O programie** — autor, repozytorium, wersja, licencja i informacja o obsługiwanym sprzęcie. Zamyka go **TAB** lub **ENTER**.
 
 Aktualne skróty klawiszowe i podpowiedzi są widoczne na ekranie w danym widoku — interfejs pokazuje dostępne akcje pod listą wiadomości.
 

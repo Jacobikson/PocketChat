@@ -2,7 +2,7 @@
 
 What this repository contains, what has been tested, and what is still outstanding.
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 ## Done
 
@@ -17,20 +17,20 @@ _Last updated: 2026-11-29_
 | CI | `.github/workflows/build.yml` — builds, rejects merged images, validates ESP32-S3, uploads artifact |
 | Issue/PR templates | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` |
 | Release tooling | `scripts/sync-release.sh`, `scripts/verify-release.sh` |
-| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,096,528 bytes |
-| Release refresh | `.github/workflows/refresh-release.yml` — manual rebuild that commits the image |
+| App-only binary | `release/PocketChat-Cardputer-ADV.bin` — 1,098,320 bytes |
+| Release refresh | `.github/workflows/refresh-release.yml` — manual rebuild that commits the image to `release/refresh` and opens a PR (a ruleset forbids bot pushes to `main`) |
 
 ## Verified
 
 The checked-in binary is the current build of these sources, produced by the release-refresh workflow and re-verified locally:
 
-- Size: 1,096,528 bytes
-- SHA-256: `b5aee8ae424f487e4cb17d79ce0d7535c91cb4e197513587c89035e3ad6fb226`
+- Size: 1,098,320 bytes
+- SHA-256: `21e257dd4e708db85048c2d800ef091ade3c4681af3410bb0244738111df68b8`
 - Built by the **Refresh release artifacts** workflow from the sources that exclude the key-wrap path and fix the display orientation and text input
-- `esptool image-info`: ESP32-S3, 5 segments, app-only layout, checksum `0xaf` valid, validation hash valid
+- `esptool image-info`: ESP32-S3, 5 segments, app-only layout, checksum `0x5c` valid, validation hash valid
 - `scripts/verify-release.sh`: passes
 
-Earlier images are superseded: 1,097,648 bytes `254f6d2c…b205` (matched the project handoff, but still contained the key-wrap path), 1,096,512 bytes `7774257e…7fc3` (key-wrap removed, but displayed portrait) and 1,096,496 bytes `d0635ab2…3132` (portrait fixed, but w/s/j/k swallowed). None of them correspond to the current sources; the `release/` directory always holds the only current image.
+Earlier images are superseded: 1,096,528 bytes `b5aee8ae…b226` (2.4.0, hardware-tested, but without the About screen, the new themes or the classic-Cardputer work), 1,097,648 bytes `254f6d2c…b205` (matched the project handoff, but still contained the key-wrap path), 1,096,512 bytes `7774257e…7fc3` (key-wrap removed, but displayed portrait) and 1,096,496 bytes `d0635ab2…3132` (portrait fixed, but w/s/j/k swallowed). None of them correspond to the current sources; the `release/` directory always holds the only current image.
 
 CI builds the target from the committed sources and applies the same gate on every push that touches firmware sources.
 
@@ -60,11 +60,26 @@ Net effect: the participant build verifies moderator notices but cannot send, si
 
 ## Tested on hardware
 
-A Cardputer-Adv was flashed with the current image and exercised by the maintainer on 2026-11-29. Confirmed working:
+A Cardputer-Adv was flashed with the 2.4.0 image (1,096,528 bytes, `b5aee8ae…b226`) and exercised by the maintainer on 2026-11-29. Confirmed working:
 
 - Display: landscape orientation, correct layout
 - Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
 - General interface navigation and room use
+
+The 2.5.0 image (1,098,320 bytes, `21e257dd…68b8`) is built and validated but **not yet flashed**. Confirmed only by build and static checks:
+
+- Seven themes compile and the theme index is range-clamped
+- The About screen exists in the participant build and is reachable from Settings → `0`
+
+### Not verified: classic Cardputer
+
+The 2.5.0 work extends support to the classic (non-Adv) M5Stack Cardputer. It was developed **without access to that model**, so it is untested.
+
+- The pinned `M5Cardputer` 1.1.1 selects `IOMatrixKeyboardReader` for `board_M5Cardputer` and `TCA8418KeyboardReader` for `board_M5CardputerADV` from `M5.getBoard()` at runtime; both classes ship in the library, so the same image should drive both models.
+- Not known: whether the classic keyboard produces every character the layouts expect, whether the arrow-key remap (`;` `.` `,` `/`) behaves identically, and whether the boot config is right for that board.
+- The detected board is printed at boot (`[PocketChat] board=… adv=0/1`); a report from a classic unit is the only way to close this.
+
+Do not present the classic Cardputer as working until that happens. The About screen says the same thing to the user, in all five languages.
 
 Not yet exercised, so not claimed:
 
@@ -77,12 +92,17 @@ Not yet exercised, so not claimed:
 
 ## Outstanding
 
-1. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
-2. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
-3. **Publishing the release** — `v2.4.0` is a draft with no attachments and no tag. It needs the `.bin` and `SHA256SUMS.txt` uploaded, then `Publish release` to create the tag.
-4. **GitHub-side configuration** — private vulnerability reporting, `main` branch protection requiring the build check, repository description and topics.
-5. **Store publication** — M5Burner catalogue submission has not been made.
+1. **2.5.0 on hardware** — flash the new image and confirm the About screen and the seven themes, then record it here.
+2. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
+3. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
+4. **Publishing the release** — `v2.4.0` is a draft with no attachments and no tag. It needs the `.bin` and `SHA256SUMS.txt` uploaded, then `Publish release` to create the tag. The draft body still describes 2.4.0; it must be reissued as 2.5.0 once the new image is confirmed on hardware.
+5. **Classic Cardputer confirmation** — see the section above; needs a unit.
+
+`main` is protected by a ruleset requiring `cardputer-adv (app-only)`, with no bypass actors. The 2.5.x workflows were adjusted for it: the build check runs on every pull request, and `refresh-release.yml` ships artifacts through a `release/refresh` pull request instead of pushing to `main`. This was silently broken before — every refresh run failed at the commit step.
+
+6. **GitHub-side configuration** — private vulnerability reporting, repository description and topics.
+7. **Store publication** — M5Burner catalogue submission has not been made.
 
 ## Not claimed
 
-Single-device testing has been done; the two-device features and the full language/keyboard matrix have not. Nothing has been published to the M5Burner or M5Launcher catalogues.
+Single-device testing has been done for 2.4.0; the 2.5.0 features, the classic Cardputer, the two-device features and the full language/keyboard matrix have not. Nothing has been published to the M5Burner or M5Launcher catalogues.
