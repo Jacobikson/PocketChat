@@ -38,7 +38,9 @@ Not verified — this is what the beta is for:
 
 ## How to report
 
-Reports go to **Discussions** (tab on the repository), in the pinned beta thread. A bug report via Issues also works if the problem is clearly a defect — the template asks for the transport and the serial log.
+Reports go to **[Discussions](https://github.com/Jacobikson/PocketChat/discussions)**, in the pinned thread for the current beta. A bug report via Issues also works if the problem is clearly a defect — the template asks for the transport and the serial log.
+
+The text of that pinned thread is kept in [`BETA-REPORTS-POST.md`](BETA-REPORTS-POST.md) so it can be re-posted for a new beta without rewriting it from memory.
 
 What makes a report actionable, in order of value:
 
