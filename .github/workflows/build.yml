@@ -5,7 +5,9 @@ name: Build participant firmware
 # committed .bin is validated here; scripts/ because the checks live there.
 on:
   push:
-    branches: [main]
+    # release/refresh is pushed by the refresh-release workflow; its check-run is
+    # what lets that PR satisfy the required status check on main.
+    branches: [main, release/refresh]
     paths:
       - "src/**"
       - "include/**"
