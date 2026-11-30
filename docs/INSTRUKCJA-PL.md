@@ -46,6 +46,26 @@ Aktualne skróty klawiszowe i podpowiedzi są widoczne na ekranie w danym widoku
 - Wi-Fi LAN wymaga tej samej sieci i podsieci. Router musi dopuszczać ruch między klientami — izolacja klientów (AP/client isolation) blokuje wykrywanie i transfer.
 - Zapisane sieci są pamiętane; skanowanie działa asynchronicznie, więc interfejs nie zamarza na czas skanowania.
 
+## LoRa (Cap LoRa-1262)
+
+Moduł LoRa pozwala rozmawiać bez routera i bez sieci Wi-Fi, na dużo większym dystansie — kosztem tempa.
+
+**Montaż.** Moduł wciska się na złącze EXT 2.54-14P z tyłu Cardputera-Adv. **Najpierw przykręć antenę, potem włączaj urządzenie** — nadawanie bez anteny może trwale uszkodzić moduł. Gorące wkładanie modułu nie jest przewidziane.
+
+**Włączenie.** Ustawienia → `7` (sieć) → `4` LoRa. Urządzenie się zrestartuje. Powrót: `1` (ESP-NOW) albo `2` (Wi-Fi LAN).
+
+**Pasmo.** W trybie LoRa klawisz `0` przełącza pasmo i restartuje urządzenie. Domyślnie **EU868** (868,1 MHz, 14 dBm) — to właściwy wybór w Polsce. `US915` jest dla Stanów Zjednoczonych; używanie go w Europie jest niezgodne z prawem i jest Twoją odpowiedzialnością.
+
+**Dlaczego wiadomości czekają.** Pasmo EU868 pozwala nadawać tylko przez **1% czasu**. Jedna wiadomość zajmuje około 130 ms, więc w minutę wyjdzie ich kilka, a nie kilkadziesiąt. Aplikacja liczy czas antenowy każdej ramki i kolejkuje to, co się nie mieści. Pod linią wpisywania zobaczysz np. `Queued 2/6 ~34s` — dwie wiadomości czekają, następna wyjdzie za około 34 sekundy. To nie zawieszenie, to limit prawny.
+
+Gdy kolejka jest pełna, nowa wiadomość **nie zostanie przyjęta** — pojawi się komunikat `LoRa queue full; wait`. Nic nie ginie po cichu.
+
+**Czego LoRa nie zrobi.** Transfer plików jest w tym trybie zablokowany — ekran `/files` powie `LoRa cannot carry files`. Przełącz na Wi-Fi LAN, żeby wysyłać pliki. Pokoje prywatne z kodami zaproszeń działają w trybie ESP-NOW i Wi-Fi; przez LoRa wysyłane są wiadomości pokojów publicznych.
+
+**Gdy moduł nie jest wykryty.** Ekran sieci pokaże `NO CAP` / `LoRa radio absent`. Sprawdź, czy moduł jest dociśnięty, czy antena jest przykręcona, i zrestartuj urządzenie. Numer błędu inicjalizacji trafia na port szeregowy (`[LoRa] SX1262 init failed, code N`).
+
+> **LoRa nie została sprawdzona na sprzęcie.** Dostępny był jeden moduł i żadne drugie urządzenie, więc nikt nie potwierdził, że dwie stacje faktycznie wymieniają wiadomości. Szczegóły w [STATUS.md](../STATUS.md).
+
 ## Wysyłanie plików
 
 1. Otwórz `/files` i przejdź do katalogu na karcie microSD.
