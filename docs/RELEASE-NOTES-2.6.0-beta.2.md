@@ -48,6 +48,17 @@ Nowy interfejs i znaki diakrytyczne **nie były uruchamiane na sprzęcie**. Spra
 
 Reszta zachowuje status z beta.1: LoRa nie przeniosła ramki między dwoma urządzeniami, siedem motywów i ekran O programie nie były flashowane, a klasyczny Cardputer nie był uruchamiany wcale. Lista jest w `STATUS.md`.
 
+## Obraz
+
+| Pole | Wartość |
+| --- | --- |
+| Plik | `PocketChat-Cardputer-ADV.bin` (app-only) |
+| Wersja | 2.6.0-beta.2 — na ekranie O programie `v2.6.0-beta.2 / BETA` |
+| Rozmiar | 1 126 512 bajtów |
+| SHA-256 | `b78b03d5ec6a06bb8f844f4bfb9e4354724df2260c3ea1782cc35a5810d44445` |
+
+Zbudowany przez workflow **Refresh release artifacts** z tego samego commita; workflow odmawia publikacji obrazu, który nie zawiera ciągu wersji z `src/main.cpp`. O 1072 bajty więcej niż beta.1 (1 125 440 bajtów): tablica glifów, wspólna warstwa interfejsu i tłumaczenia nowych etykiet.
+
 ## Licencja
 
 MIT, © 2026 Jacobikson.

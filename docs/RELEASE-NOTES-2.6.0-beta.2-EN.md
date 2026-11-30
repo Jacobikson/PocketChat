@@ -48,6 +48,17 @@ The new interface and the accented glyphs have **not** been run on hardware. The
 
 Everything else keeps the beta.1 status: LoRa has never carried a frame between two devices, the seven themes and the About screen have never been flashed, and the classic Cardputer has never been run at all. `STATUS.md` lists each item.
 
+## Image
+
+| Field | Value |
+| --- | --- |
+| File | `PocketChat-Cardputer-ADV.bin` (app-only) |
+| Version | 2.6.0-beta.2 — shown as `v2.6.0-beta.2 / BETA` on the About screen |
+| Size | 1,126,512 bytes |
+| SHA-256 | `b78b03d5ec6a06bb8f844f4bfb9e4354724df2260c3ea1782cc35a5810d44445` |
+
+Built by the **Refresh release artifacts** workflow from the same commit, which also refuses to publish an image that does not embed the version string from `src/main.cpp`. 1,072 bytes larger than beta.1 (1,125,440 bytes): the accent glyph table, the shared UI layer, and the translations for the redesigned labels.
+
 ## Licence
 
 MIT, © 2026 Jacobikson.
