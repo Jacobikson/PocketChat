@@ -12,6 +12,13 @@ The release published an **app-only** image — the application, built to be wri
 - **CI fails the pull request** if the merge breaks (`build.yml`), commits both images (`refresh-release.yml`), and refuses to attach a release whose merged image is unbootable (`attach-release-assets.yml`). The published 2.5.0 image would fail all three checks.
 - **The documentation had the rule backwards.** `docs/PUBLISHING.md` said both installers take an application image and forbade merged ones. It now states which installer wants which file, with the offsets, and the release checklist requires flashing the merged image from a blank device before any catalogue submission.
 
+Published as **`v2.6.0-beta.3`** (pre-release; `v2.5.0` keeps the Latest badge):
+
+| Asset | Size | SHA-256 |
+| --- | --- | --- |
+| `PocketChat-Cardputer-ADV.bin` | 1,129,808 bytes | `198f40b5…332d` |
+| `PocketChat-Cardputer-ADV-merged.bin` | 1,195,344 bytes | `e30a5fba…2431` |
+
 No application code changed in this release beyond the version string. Nothing else was re-verified, and the beta.2 notes about glyphs and the interface still describe what is in the image.
 
 ## 2.6.0-beta.2 — Polish letters and a redesigned interface
