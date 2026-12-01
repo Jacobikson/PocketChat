@@ -1,25 +1,21 @@
 # Changelog
 
-## 2.6.0-beta.3 — an image M5Burner can actually boot
+## 2.6.0-beta.3 — classic Cardputer: the keyboard driver is no longer taken on trust
 
-**This release exists because of an M5Stack review comment on the 2.5.0 catalogue submission: *"the firmware you uploaded failed to boot the device."* They were right, and the cause was ours.**
+**Corrects beta.2's attribution.** M5Stack reported that the 2.5.0 image would not run on a **classic Cardputer** — it worked on the Adv only. beta.2 read that as a packaging problem, said so as fact, and published a merged image as the fix. That was a guess and it was wrong; it is withdrawn below.
 
-The release published an **app-only** image — the application, built to be written at `0x10000` over a bootloader that is already on the device. M5Launcher works that way, so it was tested that way. M5Burner does not: it writes **one file at `0x0`**. Give it an application and the bootloader and partition table are never written, the ROM finds nothing to jump to, and the screen stays black. The firmware was fine; the packaging was wrong.
+What the code actually says, and what can be done about it without the hardware:
 
-- **A second, merged image is now published**: `PocketChat-Cardputer-ADV-merged.bin` — bootloader at `0x0`, partition table at `0x8000`, OTA selector at `0xe000`, application at `0x10000`, gaps `0xFF`. This is the file for M5Burner and the M5Stack catalogue, flashed at `0x0`.
-- **The app-only image keeps its meaning**: `PocketChat-Cardputer-ADV.bin` stays the M5Launcher / `esptool @ 0x10000` file. Both are attached to every release from now on, and `SHA256SUMS.txt` lists both.
-- **`scripts/merge-flash-image.sh`** builds the merged image and refuses to emit one that does not start with a real ESP32-S3 bootloader, does not contain a partition table at `0x8000`, or whose bytes at `0x10000` differ from the application that went in.
-- **CI fails the pull request** if the merge breaks (`build.yml`), commits both images (`refresh-release.yml`), and refuses to attach a release whose merged image is unbootable (`attach-release-assets.yml`). The published 2.5.0 image would fail all three checks.
-- **The documentation had the rule backwards.** `docs/PUBLISHING.md` said both installers take an application image and forbade merged ones. It now states which installer wants which file, with the offsets, and the release checklist requires flashing the merged image from a blank device before any catalogue submission.
+- `M5Cardputer` 1.1.1 picks its keyboard reader from `M5.getBoard()`: an IO matrix for the classic Cardputer, a TCA8418 for the Adv. `M5.getBoard()` is set by probing pins during `M5.begin()`. If that probe concludes "ADV" on a classic unit, the TCA8418 driver is attached to a chip that is not on the board: **the screen renders normally and no key ever registers.** That matches "it only worked on the Adv", and it is the failure this release removes.
+- PocketChat now starts the keyboard itself (`M5Cardputer.begin(cfg, false)` + `beginKeyboard()`). If the board table says ADV but the TCA8418 at `0x34` does not answer on the internal I²C bus, the IO-matrix reader is installed instead of a driver for absent hardware.
+- The boot log says which driver runs: `[PocketChat] keyboard=tca8418 | io-matrix | io-matrix (forced)`.
+- `tools/test_keyboard_choice.cpp` pins that rule and runs in CI with the text-layer tests.
 
-Published as **`v2.6.0-beta.3`** (pre-release; `v2.5.0` keeps the Latest badge):
+**Not verified, and stated as unknown rather than as a fix:** nobody has run this on a classic Cardputer. Three causes fit the report equally well, and only the device separates them — a board mis-detection choosing the wrong keyboard driver (addressed above), an outright boot failure before the UI is drawn, or an image flashed at the wrong offset. The line that settles it is the serial log at 115200 baud: `[PocketChat] board=… adv=0/1`, then `[PocketChat] keyboard=…`. Without that line, any further change is guessing.
 
-| Asset | Size | SHA-256 |
-| --- | --- | --- |
-| `PocketChat-Cardputer-ADV.bin` | 1,129,808 bytes | `198f40b5…332d` |
-| `PocketChat-Cardputer-ADV-merged.bin` | 1,195,344 bytes | `e30a5fba…2431` |
+### Kept from beta.2's work
 
-No application code changed in this release beyond the version string. Nothing else was re-verified, and the beta.2 notes about glyphs and the interface still describe what is in the image.
+The merged image (`PocketChat-Cardputer-ADV-merged.bin`, flashed at `0x0`) is still published beside the app-only one, and its checks still run — but it is described for what it is: **a packaging improvement, offered on its own merits, not the fix for this report.** An app-only image cannot boot from `0x0` on any Cardputer.
 
 ## 2.6.0-beta.2 — Polish letters and a redesigned interface
 
