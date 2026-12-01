@@ -117,7 +117,7 @@ Not yet exercised, so not claimed:
 
 ## Outstanding
 
-1. **A classic Cardputer, above all else** — flash 2.6.0-beta.3 and report the two boot lines (`[PocketChat] board=… adv=…`, `[PocketChat] keyboard=…`). That is the only thing that closes M5Stack's report. Then: flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised. For the M5Stack catalogue, the specific question is whether `release/PocketChat-Cardputer-ADV-merged.bin` flashed at `0x0` on a blank device boots — that is the file the 2.5.0 rejection was about.
+1. **A classic Cardputer, above all else** — flash 2.6.0-beta.3 and report the two boot lines (`[PocketChat] board=… adv=…`, `[PocketChat] keyboard=…`). That is the only thing that closes M5Stack's report. Then: flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised.
 2. **Two LoRa devices** — the only way to close the LoRa feature. One cap is not enough: a second Cardputer with a cap, or any LoRa peer speaking the same framing.
 3. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
 4. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.

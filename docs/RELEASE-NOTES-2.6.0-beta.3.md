@@ -1,52 +1,60 @@
 # PocketChat 2.6.0-beta.3
 
-**Poprawka po recenzji w katalogu M5Stack.** Zgłoszenie 2.5.0 odrzucono z uzasadnieniem *„the firmware you uploaded failed to boot the device"* — i recenzent miał rację: wydanie zawierało obraz, którego M5Burner nie potrafi uruchomić, bo M5Burner i M5Launcher potrzebują różnych plików. To jest tu naprawione, a pakowanie pilnuje teraz CI.
+**M5Stack zgłosił, że obraz 2.5.0 nie uruchamiał się na klasycznym Cardputerze.** Na Cardputerze-Adv działał. To wydanie wzmacnia jedyne miejsce w kodzie, z którego realnie może to wynikać — i mówi wprost, czego nadal nie wiadomo.
 
-## Co było nie tak
+## Sprostowanie poprzednich notatek
 
-Wydanie zawierało jeden plik, `PocketChat-Cardputer-ADV.bin` — obraz **aplikacji**. Jest zbudowany tak, by trafić pod `0x10000`, na bootloader i tablicę partycji, które już są na urządzeniu. Tak instaluje firmware M5Launcher i tak to testowano.
+Wcześniejsza wersja tych notatek zwalała zgłoszenie na pakowanie i przedstawiała obraz scalony jako naprawę. To była hipoteza podana jako fakt. Wycofuję ją: obraz scalony jest realnym ulepszeniem, ale nie jest dowodem w tej sprawie.
 
-M5Burner robi co innego: zapisuje **jeden plik pod `0x0`** (w kodzie burner-a dosłownie `addr = '0x000'`). Wgranie mu aplikacji nie zapisuje bootloadera, tablicy partycji ani selektora OTA. Procesor patrzy pod `0x0`, nie znajduje nic do uruchomienia i ekran zostaje czarny.
+## Co jest prawdopodobne, sądząc po kodzie
 
-Sam firmware był w porządku. Złym rodzajem pliku był ten, który kazaliśmy M5Burnerowi wgrać.
+`M5Cardputer` 1.1.1 wybiera sterownik klawiatury na podstawie `M5.getBoard()` — macierz IO dla klasycznego Cardputera, TCA8418 dla Adv. Płytka jest rozpoznawana przez próbkowanie pinów w `M5.begin()`. Jeśli to próbkowanie na klasycznym urządzeniu uzna „ADV", biblioteka podłącza sterownik TCA8418 do układu, którego na płytce nie ma — a efekt wygląda dokładnie jak „działa tylko na Adv": **ekran jest w porządku, a żaden klawisz nie reaguje.**
 
-## Co jest w tym wydaniu
+PocketChat nie przyjmuje już tego wniosku na wiarę:
 
-| Instalator | Plik | Zapis pod adres |
+- klawiaturę uruchamia sam, po `M5Cardputer.begin(cfg, false)`
+- jeśli tablica płytek mówi ADV, ale TCA8418 nie odpowiada pod `0x34` na wewnętrznej magistrali I²C, instaluje czytnik macierzy IO zamiast sterownika nieistniejącego układu
+- log startowy mówi, który sterownik działa:
+
+```
+[PocketChat] board=1 adv=0
+[PocketChat] keyboard=io-matrix
+```
+
+`tca8418`, `io-matrix` albo `io-matrix (forced)`, gdy tablica i próbkowanie się nie zgodziły.
+
+## Czego nadal nie wiadomo
+
+Nikt nie uruchomił tego wydania na klasycznym Cardputerze i nie będę twierdził inaczej. Zgłoszenie pasuje do trzech przyczyn, a rozstrzyga je samo urządzenie:
+
+| Przyczyna | Co widać | Co rozstrzyga |
 | --- | --- | --- |
-| **M5Burner** / katalog M5Stack | `PocketChat-Cardputer-ADV-merged.bin` | `0x0` |
-| **M5Launcher** / `esptool` | `PocketChat-Cardputer-ADV.bin` | `0x10000` |
+| Zły sterownik klawiatury po błędnym wykryciu płytki | interfejs jest, klawisze nie działają | linia `keyboard=` w logu; to naprawia to wydanie |
+| Padnięcie przed narysowaniem UI | czarny ekran albo pętla restartów | log szeregowy |
+| Obraz wgrany pod zły adres | czarny ekran | sposób wgrania |
 
-Obraz scalony zawiera bootloader pod `0x0`, tablicę partycji pod `0x8000`, selektor OTA pod `0xe000` i aplikację pod `0x10000`, a luki wypełnione `0xFF`, żeby urządzenie wstało jak fabryczne. Oba pliki są w tym wydaniu i oba są w `SHA256SUMS.txt`.
+Rozstrzyga to tylko log szeregowy przy 115200:
 
-W samej aplikacji zmienił się tylko ciąg wersji, więc wszystko, co dodało beta.2 — znaki diakrytyczne, które się rysują i dają wpisać, oraz przerysowany interfejs — jest tutaj bez zmian.
+```
+pio device monitor -b 115200
+```
 
-## Żeby to się nie powtórzyło
+Jeśli urządzenie nie wypisuje nic, firmware nie dotarł do `setup()` — wtedy to nie klawiatura, a pierwsza rzecz do spróbowania to pełne wymazanie i obraz scalony pod `0x0`.
 
-- `scripts/merge-flash-image.sh` buduje obraz scalony i **odmawia** wydania takiego, który nie zaczyna się od prawdziwego bootloadera ESP32-S3, nie ma tablicy partycji pod `0x8000` albo którego bajty pod `0x10000` różnią się od aplikacji, która weszła.
-- `build.yml` uruchamia ten skrypt przy każdym pull requeście, więc zepsute scalanie wywala PR, a nie recenzję w katalogu trzy tygodnie później.
-- `attach-release-assets.yml` sprawdza obraz scalony przed wysłaniem i odmawia publikacji wydania bez obu plików.
-- `docs/PUBLISHING.md` miał tę zasadę odwrotnie — twierdził, że oba instalatory biorą obraz aplikacji, i zakazywał scalonych. Teraz mówi, który instalator chce którego pliku, z adresami, a lista kontrolna wymaga wgrania obrazu scalonego na czyste urządzenie przed wysłaniem do katalogu.
+## Który plik wgrać
 
-Niczego z tego nie uruchomiłem na sprzęcie, więc obraz scalony jest sprawdzony strukturalnie: prawidłowy bootloader ESP32-S3 pod `0x0`, prawidłowa tablica partycji, dokładnie te same bajty aplikacji pod `0x10000`, prawidłowa suma kontrolna i obecny ciąg wersji. **To nie to samo, co uruchomienie go na urządzeniu**, i to jest pierwsza rzecz do sprawdzenia.
+| Instalator | Plik | Adres |
+| --- | --- | --- |
+| M5Burner / katalog M5Stack | `PocketChat-Cardputer-ADV-merged.bin` | `0x0` |
+| M5Launcher / esptool | `PocketChat-Cardputer-ADV.bin` | `0x10000` |
 
-## Jeśli urządzenie już nie wstaje
+To poprawka pakowania sensowna sama z siebie: obraz app-only nie wystartuje zapisany pod `0x0`, na żadnym Cardputerze.
 
-Cardputer wgrany obrazem app-only pod `0x0` nie ma bootloadera. Wgraj obraz scalony pod `0x0` (albo dowolny działający firmware tą samą drogą) i wróci. Ustawienia w NVS się wyczyszczą; karta microSD zostaje nietknięta.
+## Weryfikacja
 
-## Czego nadal nie sprawdzono
-
-Wszystko, czego nie sprawdziły beta.1 i beta.2, bez zmian: LoRa nie przeniosła ramki między dwoma urządzeniami, siedem motywów i ekran O programie nie były flashowane, a klasyczny Cardputer nie był uruchamiany wcale. Lista jest w `STATUS.md`.
-
-## Obraz
-
-| Pole | Wartość |
-| --- | --- |
-| Wersja | 2.6.0-beta.3 — na ekranie O programie `v2.6.0-beta.3 / BETA` |
-| `PocketChat-Cardputer-ADV.bin` (M5Launcher, `0x10000`) | 1 129 808 bajtów, SHA-256 `198f40b527adf86646c79b311d005e660ce7430a4c66613c03f4561e0e03332d` |
-| `PocketChat-Cardputer-ADV-merged.bin` (M5Burner, `0x0`) | 1 195 344 bajty, SHA-256 `e30a5fbaf06be40e338e5a0c78805f00a5fba0f7e55c2dedf3d7db6b00212431` |
-
-Oba zbudowane przez workflow **Refresh release artifacts** z tego samego commita. Plik scalony sprawdzony niezależnie po buildzie: nagłówek `0xE9` na starcie, tablica partycji `AA50` pod `0x8000`, selektor OTA pod `0xE000`, luka `0x9000–0xE000` w całości `0xFF`, a bajty pod `0x10000` identyczne z obrazem app-only.
+- `tools/test_keyboard_choice.cpp` utrwala regułę wyboru sterownika — klasyczny → macierz IO; ADV bez TCA8418 → macierz IO; ADV z układem → TCA8418 — i chodzi w CI razem z testami warstwy tekstu.
+- Firmware kompiluje się czysto na zaślepkach hosta; kontrola granicy builda uczestnika przechodzi.
+- **Nic z tego nie było flashowane.** Klasycznego Cardputera nie było pod ręką.
 
 ## Licencja
 
