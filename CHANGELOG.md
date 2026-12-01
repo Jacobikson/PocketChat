@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.6.0-beta.3 — classic Cardputer: the keyboard driver is no longer taken on trust
+## 2.6.0-beta.4 — classic Cardputer: the keyboard driver is no longer taken on trust
 
 **Corrects beta.2's attribution.** M5Stack reported that the 2.5.0 image would not run on a **classic Cardputer** — it worked on the Adv only. beta.2 read that as a packaging problem, said so as fact, and published a merged image as the fix. That was a guess and it was wrong; it is withdrawn below.
 
@@ -12,6 +12,10 @@ What the code actually says, and what can be done about it without the hardware:
 - `tools/test_keyboard_choice.cpp` pins that rule and runs in CI with the text-layer tests.
 
 **Not verified, and stated as unknown rather than as a fix:** nobody has run this on a classic Cardputer. Three causes fit the report equally well, and only the device separates them — a board mis-detection choosing the wrong keyboard driver (addressed above), an outright boot failure before the UI is drawn, or an image flashed at the wrong offset. The line that settles it is the serial log at 115200 baud: `[PocketChat] board=… adv=0/1`, then `[PocketChat] keyboard=…`. Without that line, any further change is guessing.
+
+### Why beta.4 exists
+
+`2.6.0-beta.3` was published with these notes while its images had been built before this code existed — `[PocketChat] keyboard=` was not in the beta.3 binary. beta.4 is the same release with the fix actually inside the image, and the release workflow now refuses to publish an image that does not contain the version string it claims.
 
 ### Kept from beta.2's work
 
