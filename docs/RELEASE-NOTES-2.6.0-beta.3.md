@@ -38,6 +38,16 @@ Cardputer wgrany obrazem app-only pod `0x0` nie ma bootloadera. Wgraj obraz scal
 
 Wszystko, czego nie sprawdziły beta.1 i beta.2, bez zmian: LoRa nie przeniosła ramki między dwoma urządzeniami, siedem motywów i ekran O programie nie były flashowane, a klasyczny Cardputer nie był uruchamiany wcale. Lista jest w `STATUS.md`.
 
+## Obraz
+
+| Pole | Wartość |
+| --- | --- |
+| Wersja | 2.6.0-beta.3 — na ekranie O programie `v2.6.0-beta.3 / BETA` |
+| `PocketChat-Cardputer-ADV.bin` (M5Launcher, `0x10000`) | 1 129 808 bajtów, SHA-256 `198f40b527adf86646c79b311d005e660ce7430a4c66613c03f4561e0e03332d` |
+| `PocketChat-Cardputer-ADV-merged.bin` (M5Burner, `0x0`) | 1 195 344 bajty, SHA-256 `e30a5fbaf06be40e338e5a0c78805f00a5fba0f7e55c2dedf3d7db6b00212431` |
+
+Oba zbudowane przez workflow **Refresh release artifacts** z tego samego commita. Plik scalony sprawdzony niezależnie po buildzie: nagłówek `0xE9` na starcie, tablica partycji `AA50` pod `0x8000`, selektor OTA pod `0xE000`, luka `0x9000–0xE000` w całości `0xFF`, a bajty pod `0x10000` identyczne z obrazem app-only.
+
 ## Licencja
 
 MIT, © 2026 Jacobikson.

@@ -38,6 +38,16 @@ A Cardputer flashed with an app-only image at `0x0` has no bootloader. Flash the
 
 Everything beta.1 and beta.2 could not verify, unchanged: LoRa has never carried a frame between two devices, the seven themes and the About screen have never been flashed, and the classic Cardputer has never been run. `STATUS.md` keeps the list.
 
+## Image
+
+| Field | Value |
+| --- | --- |
+| Version | 2.6.0-beta.3 — `v2.6.0-beta.3 / BETA` on the About screen |
+| `PocketChat-Cardputer-ADV.bin` (M5Launcher, `0x10000`) | 1,129,808 bytes, SHA-256 `198f40b527adf86646c79b311d005e660ce7430a4c66613c03f4561e0e03332d` |
+| `PocketChat-Cardputer-ADV-merged.bin` (M5Burner, `0x0`) | 1,195,344 bytes, SHA-256 `e30a5fbaf06be40e338e5a0c78805f00a5fba0f7e55c2dedf3d7db6b00212431` |
+
+Both built by the **Refresh release artifacts** workflow from the same commit. The merged file was checked independently after the build: `0xE9` header at the start, partition table `AA50` at `0x8000`, OTA selector at `0xE000`, the gap `0x9000–0xE000` all `0xFF`, and the bytes at `0x10000` byte-identical to the app-only image.
+
 ## Licence
 
 MIT, © 2026 Jacobikson.
