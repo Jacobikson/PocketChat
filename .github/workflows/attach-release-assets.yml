@@ -82,6 +82,11 @@ jobs:
             echo "::error title=Wrong image::release/PocketChat-Cardputer-ADV.bin does not contain '$VERSION'"
             exit 1
           fi
+          # A version string survives a stale image; this does not.
+          if ! grep -qF "[PocketChat] keyboard=" release/PocketChat-Cardputer-ADV.bin; then
+            echo "::error title=Wrong image::asset has no '[PocketChat] keyboard=' boot line; it predates the keyboard-driver fallback"
+            exit 1
+          fi
 
       - name: Upload
         env:

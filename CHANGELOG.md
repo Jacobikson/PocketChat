@@ -15,7 +15,7 @@ What the code actually says, and what can be done about it without the hardware:
 
 ### Why beta.4 exists
 
-`2.6.0-beta.3` was published with these notes while its images had been built before this code existed — `[PocketChat] keyboard=` was not in the beta.3 binary. beta.4 is the same release with the fix actually inside the image, and the release workflow now refuses to publish an image that does not contain the version string it claims.
+`2.6.0-beta.3` was published with these notes while its images had been built before this code existed — `[PocketChat] keyboard=` was not in the beta.3 binary. beta.4 is the same release with the fix actually inside the image. The publish workflows now refuse an image that lacks the `[PocketChat] keyboard=` boot line — a version string alone survives a stale build, that line does not.
 
 ### Kept from beta.2's work
 

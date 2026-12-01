@@ -4,7 +4,7 @@
 
 ## Dlaczego beta.4, a nie beta.3
 
-`2.6.0-beta.3` zostało opublikowane z notatkami opisującymi poniższe zabezpieczenie klawiatury, ale jego obrazy zbudowano **przed** powstaniem tego kodu — ślad jest w linii `[PocketChat] keyboard=`, której w binarce beta.3 nie ma. beta.4 to to samo wydanie z poprawką faktycznie w środku. Jeśli zainstalowałeś beta.3, przejdź na beta.4.
+`2.6.0-beta.3` zostało opublikowane z notatkami opisującymi poniższe zabezpieczenie klawiatury, ale jego obrazy zbudowano **przed** powstaniem tego kodu — ślad jest w linii `[PocketChat] keyboard=`, której w binarce beta.3 nie ma. beta.4 to to samo wydanie z poprawką faktycznie w środku. Jeśli zainstalowałeś beta.3, przejdź na beta.4. Workflow publikacji odrzuca teraz obraz bez tej linii startowej, więc nie powtórzy się to po cichu.
 
 ## Sprostowanie poprzednich notatek
 
