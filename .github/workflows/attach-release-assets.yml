@@ -53,9 +53,27 @@ jobs:
           # M5Burner flashes one file at 0x0. If what it is given is only the
           # application, the device has no bootloader and does not start — which
           # is exactly how the 2.5.0 catalogue submission failed.
-          python -m esptool --chip esp32s3 image-info release/PocketChat-Cardputer-ADV-merged.bin > merged_info.txt 2>&1 || true
-          grep -q "Chip ID: 9 (ESP32-S3)" merged_info.txt \
-            || { echo "::error title=Bad merged image::release/PocketChat-Cardputer-ADV-merged.bin does not start with an ESP32-S3 bootloader"; exit 1; }
+          #
+          # Checked from the bytes rather than with esptool: this workflow has no
+          # PlatformIO or esptool install, and an earlier version of this guard
+          # swallowed "No module named esptool" into `|| true` and then reported
+          # a perfectly good image as unbootable.
+          python3 - <<'PY'
+          import sys
+          data = open("release/PocketChat-Cardputer-ADV-merged.bin", "rb").read()
+          problems = []
+          if data[:1] != b"\xe9":
+              problems.append("does not start with an ESP image header (0xE9)")
+          if data[0x8000:0x8002] != b"\xaa\x50":
+              problems.append("has no partition table at 0x8000")
+          if len(data) <= 0x10000:
+              problems.append("is too short to contain an application at 0x10000")
+          if data[0x10000:0x10000 + 4] != open("release/PocketChat-Cardputer-ADV.bin", "rb").read(4):
+              problems.append("does not contain the app-only image at 0x10000")
+          for p in problems:
+              print(f"::error title=Bad merged image::release/PocketChat-Cardputer-ADV-merged.bin {p}")
+          sys.exit(1 if problems else 0)
+          PY
           # A release asset that does not carry the tag's version is the failure
           # this repository has already suffered once.
           VERSION=$(sed -n 's/.*POCKETCHAT_VERSION = "\([^"]*\)".*/\1/p' src/main.cpp)
