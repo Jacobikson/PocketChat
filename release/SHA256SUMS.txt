@@ -1,2 +1,2 @@
-a27f6134558d9005daaf64d448c5fdbf8a850906018d2cc931fdeb612031fea6  PocketChat-Cardputer-ADV.bin
-936b0d1bea37b0ee94f34f01a3800eb7747fa6ecb88c8636c29f40a31276c142  PocketChat-Cardputer-ADV-merged.bin
+a84bdda388933d9b7619725ac3d775691b6f5594efbfb58c8b2c12528fbc2df9  PocketChat-Cardputer-ADV.bin
+cc2abd454a6d0775ebfa8dd88a75c61e2e9ca8c70ddeac7bc2b5b5560fd97b8d  PocketChat-Cardputer-ADV-merged.bin
