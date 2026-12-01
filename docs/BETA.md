@@ -21,7 +21,11 @@ Shipping that as a stable release would mean asking people to trust a claim the 
 
 ## What beta.3 changed
 
-Only packaging, and it matters. M5Stack rejected the 2.5.0 catalogue submission with *"the firmware you uploaded failed to boot the device"*, because the release offered M5Burner an app-only image and M5Burner writes one file at `0x0`. A release now carries a merged image (`…-merged.bin`, flashed at `0x0`) for M5Burner and the app-only one (`….bin`, at `0x10000`) for M5Launcher, and CI fails the pull request if the merged image does not start with a real ESP32-S3 bootloader. `docs/PUBLISHING.md` had the rule backwards and has been rewritten.
+**A correction, then one hardening.** M5Stack reported that the 2.5.0 image did not run on a **classic Cardputer**; it worked on the Adv. beta.2 blamed that on packaging and presented the merged image as the fix — a guess stated as fact, now withdrawn. The merged image stays because it is right on its own merits (an app-only image cannot boot from `0x0`), not because it answers that report.
+
+The plausible cause in the code is the keyboard driver: `M5Cardputer` 1.1.1 picks the IO-matrix reader for a classic Cardputer and the TCA8418 reader for an Adv, from `M5.getBoard()`, which is set by probing pins. A mis-detected board attaches a driver for a chip that is not there — the screen draws and no key registers. PocketChat now starts the keyboard itself, falls back to the IO matrix when the TCA8418 does not answer at `0x34`, and reports the choice on the serial port.
+
+Nobody has run beta.3 on a classic Cardputer. The lines `[PocketChat] board=… adv=…` and `[PocketChat] keyboard=…` are what settle whether it was the driver, a boot failure, or the flash offset — see `RELEASE-NOTES-2.6.0-beta.3-EN.md`.
 
 ## What beta.2 changed
 

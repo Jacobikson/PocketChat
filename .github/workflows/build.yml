@@ -82,6 +82,14 @@ jobs:
       - name: Check participant build boundary
         run: bash scripts/check-participant-build.sh
 
+      - name: Host syntax check at the core's C++ level
+        run: |
+          # The Arduino core for this board compiles as gnu++11. A C++14 call
+          # (std::make_unique is the classic one) therefore builds here and fails
+          # in PlatformIO, which is exactly what happened to the keyboard-driver
+          # change. -fsyntax-only is fast and needs only the stubs.
+          gcc -x c++ -std=gnu++11 -fsyntax-only -Wall -DPOCKETCHAT_ADMIN=0 -I tools/stubs -I src src/main.cpp
+
       - name: Check the text layer
         run: |
           # Accented letters are generated from the panel font and drawn by

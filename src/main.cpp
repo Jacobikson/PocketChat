@@ -30,6 +30,43 @@
 #include "glyphs.h"
 #include "ui.h"
 #include "lora.h"
+#include <memory>
+
+// --- keyboard driver choice -------------------------------------------------
+// M5Cardputer 1.1.1 picks its keyboard reader from M5.getBoard(): an IO matrix
+// for the classic Cardputer, a TCA8418 for the Adv. That is the only thing
+// standing between "the keyboard works" and "the keyboard is silent", and the
+// board is detected by probing pins during M5.begin(). If the probe misfires on
+// a classic unit it concludes ADV, attaches the TCA8418 driver to a chip that is
+// not there, and every key press is lost: the screen looks perfect and nothing
+// responds.
+//
+// So the choice is not left to the probe alone. The TCA8418 sits at 0x34 on the
+// internal I2C bus and the classic has nothing there; no answer means no Adv,
+// whatever the probe concluded.
+#if defined(ARDUINO) && !defined(POCKETCHAT_HOST_TEST)
+#include "utility/Keyboard/KeyboardReader/IOMatrix.h"
+#include "utility/Keyboard/KeyboardReader/TCA8418.h"
+static bool tca8418Present() {
+  const uint8_t address = 0x34;
+  return m5::In_I2C.start(address, false, 400000) && m5::In_I2C.stop();
+}
+static bool keyboardDriverForced = false;
+static void beginKeyboard() {
+  keyboardDriverForced = false;
+  if (M5.getBoard() == m5::board_t::board_M5CardputerADV && !tca8418Present()) {
+    Serial.println("[PocketChat] board says ADV but no TCA8418 at 0x34: using the IO matrix reader");
+    // make_unique is C++14 and the Arduino core builds this project as C++11.
+    M5Cardputer.Keyboard.begin(std::unique_ptr<KeyboardReader>(new IOMatrixKeyboardReader()));
+    keyboardDriverForced = true;
+    return;
+  }
+  M5Cardputer.Keyboard.begin();
+}
+#else
+static bool keyboardDriverForced = false;
+static void beginKeyboard() {}
+#endif
 
 // Build channel. 1 marks a beta: the About screen says BETA and the release is
 // published as a pre-release. Set to 0 for a stable build and change the version
@@ -1625,13 +1662,17 @@ void setup(){
   // board). Setting rotation again rotates a second time and the UI comes up
   // portrait with the sprite clipped, so the rotation is not set here.
   auto cfg=M5.config();
-  M5Cardputer.begin(cfg,true);M5Cardputer.Display.setBrightness(150);
+  // The keyboard is started below, not here: see beginKeyboard().
+  M5Cardputer.begin(cfg,false);M5Cardputer.Display.setBrightness(150);
+  beginKeyboard();
   // M5Unified detects the board itself; the keyboard driver follows that choice.
   // Recorded so a bug report shows which model actually ran.
   Serial.print("[PocketChat] board=");
   Serial.print((int)M5.getBoard());
   Serial.print(" adv=");
   Serial.println(M5.getBoard()==m5::board_t::board_M5CardputerADV?1:0);
+  Serial.print("[PocketChat] keyboard=");
+  Serial.println(keyboardDriverForced?"io-matrix (forced)":(M5.getBoard()==m5::board_t::board_M5CardputerADV?"tca8418":"io-matrix"));
   canvas.setColorDepth(16);canvas.createSprite(240,135);canvas.setTextFont(1);canvas.setTextSize(1);canvas.setTextWrap(false);
   prefs.begin("pchat",false);if(prefs.getBytesLength("devid")==sizeof(deviceId))prefs.getBytes("devid",deviceId,sizeof(deviceId));else{esp_fill_random(deviceId,sizeof(deviceId));uint8_t any=0;for(uint8_t b:deviceId)any|=b;if(!any)deviceId[7]=1;prefs.putBytes("devid",deviceId,sizeof(deviceId));}String stored=prefs.getString("nick","");snprintf(nickname,sizeof(nickname),"%s",stored.c_str());
   String ssid=prefs.getString("ssid","");String pass=prefs.getString("pass","");snprintf(wifiSsid,sizeof(wifiSsid),"%s",ssid.c_str());snprintf(wifiPass,sizeof(wifiPass),"%s",pass.c_str());

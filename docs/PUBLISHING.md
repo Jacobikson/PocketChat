@@ -37,8 +37,12 @@ Promoting to stable is a separate commit: drop the suffix, set `POCKETCHAT_BETA`
 ## Two images, because the two installers want different things
 
 This section used to say that M5Burner installs an application image. It does
-not, and that mistake is why the M5Stack catalogue build of 2.5.0 came back as
-*"the firmware you uploaded failed to boot the device"*.
+not — it writes one file at `0x0`, and an app-only file cannot boot from there.
+
+That is a real defect in the release files, fixed by publishing both images. It
+is **not** the explanation for M5Stack's comment on 2.5.0: that report was about
+a classic Cardputer, where the Adv-only behaviour points at the keyboard driver.
+Do not reuse this section as the cause of that report; see `CHANGELOG.md`.
 
 | Installer | What it writes | Which file |
 | --- | --- | --- |
