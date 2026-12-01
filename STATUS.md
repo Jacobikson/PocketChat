@@ -66,7 +66,7 @@ A Cardputer-Adv was flashed with the 2.4.0 image (1,096,528 bytes, `b5aee8ae…b
 - Chat text entry: all letters type correctly, including `w`, `s`, `j`, `k`
 - General interface navigation and room use
 
-The current code is **`2.6.0-beta.3`** — accented letters plus the redesigned interface on top of beta.1 — see `docs/BETA.md`. `2.6.0-beta.1` (1,125,440 bytes, `5e03ba34…0cd3`) is published as a pre-release and reports `v2.6.0-beta.1 / BETA` on the About screen. Neither has been flashed, nor were the 2.5.0 features (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
+The current code is **`2.6.0-beta.4`** — accented letters plus the redesigned interface on top of beta.1 — see `docs/BETA.md`. `2.6.0-beta.1` (1,125,440 bytes, `5e03ba34…0cd3`) is published as a pre-release and reports `v2.6.0-beta.1 / BETA` on the About screen. Neither has been flashed, nor were the 2.5.0 features (1,098,608 bytes, `46d9aa5a…6a8b`). Confirmed only by build and static checks:
 
 - The text layer has host-side tests: `tools/test_glyphs.sh` checks that all 53 accented glyphs exist, fit the five-column cell, are drawn in the colour they were given, and advance 6 px; `tools/gen_glyphs.py --check` fails if `src/glyphs.h` drifts from its generator
 - Every screen can be rendered from the real `src/main.cpp` by `tools/render_firmware.sh` (a host g++ build against `tools/stubs/`), and the PNGs were inspected in English and Polish, in two themes
@@ -117,7 +117,7 @@ Not yet exercised, so not claimed:
 
 ## Outstanding
 
-1. **A classic Cardputer, above all else** — flash 2.6.0-beta.3 and report the two boot lines (`[PocketChat] board=… adv=…`, `[PocketChat] keyboard=…`). That is the only thing that closes M5Stack's report. Then: flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised.
+1. **A classic Cardputer, above all else** — flash 2.6.0-beta.4 and report the two boot lines (`[PocketChat] board=… adv=…`, `[PocketChat] keyboard=…`). That is the only thing that closes M5Stack's report. Then: flash on a Cardputer-Adv with the Cap LoRa-1262 fitted and confirm the radio initialises, then record it here. This also covers the 2.5.0 items if they are flashed together. This confirmation is what promotes the beta to stable `2.6.0`; nothing else does, and no date is promised.
 2. **Two LoRa devices** — the only way to close the LoRa feature. One cap is not enough: a second Cardputer with a cap, or any LoRa peer speaking the same framing.
 3. **Two-device testing** — ESP-NOW and Wi-Fi LAN chat, private rooms, and file transfer all need a second Cardputer (or a second device running the same build).
 4. **Remaining UI matrix** — every language and keyboard layout, the accent layer, sleep/wake.
