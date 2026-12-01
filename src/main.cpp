@@ -56,7 +56,8 @@ static void beginKeyboard() {
   keyboardDriverForced = false;
   if (M5.getBoard() == m5::board_t::board_M5CardputerADV && !tca8418Present()) {
     Serial.println("[PocketChat] board says ADV but no TCA8418 at 0x34: using the IO matrix reader");
-    M5Cardputer.Keyboard.begin(std::make_unique<IOMatrixKeyboardReader>());
+    // make_unique is C++14 and the Arduino core builds this project as C++11.
+    M5Cardputer.Keyboard.begin(std::unique_ptr<KeyboardReader>(new IOMatrixKeyboardReader()));
     keyboardDriverForced = true;
     return;
   }
