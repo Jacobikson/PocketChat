@@ -93,6 +93,12 @@ jobs:
           # catalogue build of 2.5.0 fail to boot, so both are published now.
           ESPTOOL="python -m esptool" bash scripts/merge-flash-image.sh
           stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV-merged.bin
+          # The checksum file is written next to the build output above, which is
+          # *before* this image exists. Regenerate it here so both files are in it:
+          # a release whose SHA256SUMS.txt omits a published asset is a checksum
+          # file nobody can use.
+          ( cd release && sha256sum PocketChat-Cardputer-ADV.bin PocketChat-Cardputer-ADV-merged.bin > SHA256SUMS.txt )
+          cat release/SHA256SUMS.txt
 
       - name: Show result
         run: |
