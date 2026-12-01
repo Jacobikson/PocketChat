@@ -79,7 +79,7 @@ static void beginKeyboard() {}
 // Public rooms are open broadcast. Private rooms use an invite code and AES-GCM.
 // All traffic shares ESP-NOW radio channel 6. This is an app binary for M5Launcher.
 
-static constexpr const char *POCKETCHAT_VERSION = "2.6.0-beta.3";
+static constexpr const char *POCKETCHAT_VERSION = "2.6.0-beta.4";
 static constexpr const char *POCKETCHAT_AUTHOR  = "Jacobikson";
 static constexpr const char *POCKETCHAT_REPO    = "github.com/Jacobikson/PocketChat";
 
