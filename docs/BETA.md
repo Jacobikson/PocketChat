@@ -2,7 +2,7 @@
 
 How PocketChat reaches a stable release, and what a tester is expected to do.
 
-**Current beta:** `2.6.0-beta.2` — Polish letters and the redesigned interface, on top of the LoRa transport from beta.1.
+**Current beta:** `2.6.0-beta.3` — the same firmware as beta.2, repackaged so M5Burner can boot it, on top of the LoRa transport from beta.1.
 
 ## Why there is a beta at all
 
@@ -14,10 +14,14 @@ Shipping that as a stable release would mean asking people to trust a claim the 
 
 | | |
 | --- | --- |
-| Version | `2.6.0-beta.2` — shown as `v2.6.0-beta.2 / BETA` on the About screen |
+| Version | `2.6.0-beta.3` — shown as `v2.6.0-beta.3 / BETA` on the About screen |
 | Release type | GitHub **pre-release**. It does not show as "Latest". |
 | Binary | The same app-only `.bin`, 1,126,512 bytes, SHA-256 `b78b03d5…4445`. No separate beta hardware, no different file name. |
 | Content | Everything in 2.5.0, plus LoRa, plus the beta.2 text and interface work. The 2.5.0 features are also unflashed, so the beta covers all of it. |
+
+## What beta.3 changed
+
+Only packaging, and it matters. M5Stack rejected the 2.5.0 catalogue submission with *"the firmware you uploaded failed to boot the device"*, because the release offered M5Burner an app-only image and M5Burner writes one file at `0x0`. A release now carries a merged image (`…-merged.bin`, flashed at `0x0`) for M5Burner and the app-only one (`….bin`, at `0x10000`) for M5Launcher, and CI fails the pull request if the merged image does not start with a real ESP32-S3 bootloader. `docs/PUBLISHING.md` had the rule backwards and has been rewritten.
 
 ## What beta.2 changed
 

@@ -167,6 +167,28 @@ jobs:
             echo "::warning title=No release artifact::release/PocketChat-Cardputer-ADV.bin is missing from the repository."
           fi
 
+      - name: Build and check the M5Burner image
+        run: |
+          # Most people install this firmware through M5Burner or the M5Stack
+          # catalogue, both of which write a single file at 0x0. Building the
+          # merged image here means a broken merge fails this pull request
+          # instead of a catalogue submission three weeks later.
+          python -m esptool --chip esp32s3 image-info .pio/build/cardputer-adv/bootloader.bin > boot_info.txt 2>&1 || true
+          grep -q "Chip ID: 9 (ESP32-S3)" boot_info.txt \
+            || { echo "::error title=No ESP32-S3 bootloader::M5Burner flashes from 0x0, so the merged image needs one."; exit 1; }
+          ESPTOOL="python -m esptool" bash scripts/merge-flash-image.sh
+          python -m esptool --chip esp32s3 image-info release/PocketChat-Cardputer-ADV-merged.bin > merged_info.txt 2>&1 || true
+          grep -q "Chip ID: 9 (ESP32-S3)" merged_info.txt \
+            || { echo "::error title=Merged image is unbootable::the image at 0x0 is not an ESP32-S3 bootloader."; exit 1; }
+          stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV-merged.bin
+          sha256sum release/PocketChat-Cardputer-ADV-merged.bin
+
+      - name: Upload the M5Burner image
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocketchat-merged
+          path: release/PocketChat-Cardputer-ADV-merged.bin
+
       - name: Upload app-only binary
         uses: actions/upload-artifact@v5
         with:

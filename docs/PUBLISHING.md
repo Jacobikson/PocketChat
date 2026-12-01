@@ -18,7 +18,7 @@ git show origin/release/refresh:release/PocketChat-Cardputer-ADV.bin | grep -ao 
 Attachments go through `uploads.github.com`, which is not reachable from every environment — from some you get a bare `EOF` with no explanation, and the release keeps zero assets. If that happens, use the workflow:
 
 ```bash
-gh workflow run attach-release-assets.yml -f tag=v2.6.0-beta.2
+gh workflow run attach-release-assets.yml -f tag=v2.6.0-beta.3
 ```
 
 It checks out the tag, verifies `SHA256SUMS.txt` against the binary, refuses to upload an image that does not contain the tag's own version string, uploads both files, and then fails if fewer than two assets are attached. Publication comes first: a tag has to exist before anything can be attached to it.
@@ -27,21 +27,53 @@ It checks out the tag, verifies `SHA256SUMS.txt` against the binary, refuses to 
 
 A build that adds a feature nobody has run on hardware goes out as a **pre-release**, not a normal release. `docs/BETA.md` describes the programme in full; the procedure is:
 
-1. Set the version with a suffix in `src/main.cpp` (`POCKETCHAT_VERSION = "2.6.0-beta.2"`) and leave `POCKETCHAT_BETA` at `1`. The About screen then shows the version and a `BETA` marker, so a report can be dated against it.
+1. Set the version with a suffix in `src/main.cpp` (`POCKETCHAT_VERSION = "2.6.0-beta.3"`) and leave `POCKETCHAT_BETA` at `1`. The About screen then shows the version and a `BETA` marker, so a report can be dated against it.
 2. Build and commit the image through `refresh-release.yml` as usual.
 3. Create the release with `--prerelease --latest=false`. A pre-release must not become "Latest" on the repository page.
 4. Update the beta table in `docs/BETA.md`.
 
 Promoting to stable is a separate commit: drop the suffix, set `POCKETCHAT_BETA` to `0`, rebuild the image, and publish the same version number without the suffix. The tag must be `v2.6.0`, not a rename of `v2.6.0-beta.1`.
 
-## The app-only rule
+## Two images, because the two installers want different things
 
-M5Launcher and M5Burner install an **application image**, not a full-flash image.
+This section used to say that M5Burner installs an application image. It does
+not, and that mistake is why the M5Stack catalogue build of 2.5.0 came back as
+*"the firmware you uploaded failed to boot the device"*.
 
-- Use the **app-only** binary: PlatformIO writes it to `.pio/build/cardputer-adv/firmware.bin`.
-- Never publish a merged/full-flash image (`*merged*.bin`, `*full*.bin`, or anything produced by `esptool.py merge_bin`) as the application. A merged image contains the bootloader and partition table for a specific flash layout; installing it as an app overwrites regions the launcher manages and can leave the device unbootable until it is re-flashed from a computer.
+| Installer | What it writes | Which file |
+| --- | --- | --- |
+| **M5Launcher** (on the device) | the application, at `0x10000`, over an existing bootloader and partition table | `PocketChat-Cardputer-ADV.bin` |
+| **M5Burner** and the **M5Stack catalogue** | *one* file, at **`0x0`** | `PocketChat-Cardputer-ADV-merged.bin` |
 
-If a `.bin` was produced by `merge_bin`, it is not a release artifact for this project.
+Hand the app-only image to M5Burner and the bootloader and partition table are
+never written: the ROM finds nothing to jump to and the screen stays black. That
+is a packaging bug, not a firmware bug — the same bytes boot when something else
+has already laid down a bootloader.
+
+So a release carries **both**:
+
+- **`PocketChat-Cardputer-ADV.bin`** — app-only, for M5Launcher and for anyone
+  flashing at `0x10000` with `esptool`. Its meaning never changes.
+- **`PocketChat-Cardputer-ADV-merged.bin`** — bootloader at `0x0`, partition
+  table at `0x8000`, OTA selector at `0xe000`, application at `0x10000`, gaps
+  filled with `0xFF`. This is the file for M5Burner and the M5Stack catalogue,
+  and the one to flash at `0x0`.
+
+`scripts/merge-flash-image.sh` produces the merged image and refuses to emit one
+that does not start with a real ESP32-S3 bootloader, has no partition table at
+`0x8000`, or whose bytes at `0x10000` differ from the application that went in.
+`build.yml` runs it on every pull request, so an unbootable image fails there
+rather than in a catalogue review.
+
+### Flashing by hand
+
+```bash
+# whole device, from a blank or unknown state (what M5Burner does)
+esptool.py --chip esp32s3 write_flash 0x0 release/PocketChat-Cardputer-ADV-merged.bin
+
+# app only, keeping bootloader, partitions and saved settings
+esptool.py --chip esp32s3 write_flash 0x10000 release/PocketChat-Cardputer-ADV.bin
+```
 
 ## Release artifacts
 
@@ -49,11 +81,12 @@ A release contains exactly:
 
 | File | Purpose |
 | --- | --- |
-| `PocketChat-Cardputer-ADV.bin` | Participant app-only image (source: `.pio/build/cardputer-adv/firmware.bin`) |
-| `SHA256SUMS.txt` | Checksum of the image |
-| Cover / icon image | Store listing artwork for M5Burner |
+| `PocketChat-Cardputer-ADV.bin` | App-only image for M5Launcher, and for `esptool` at `0x10000` (source: `.pio/build/cardputer-adv/firmware.bin`) |
+| `PocketChat-Cardputer-ADV-merged.bin` | Full image for M5Burner and the M5Stack catalogue, flashed at `0x0` (source: `scripts/merge-flash-image.sh`) |
+| `SHA256SUMS.txt` | Checksums of both images |
+| Cover / icon image | Store listing artwork |
 
-Repository copy: place the same `.bin` and `SHA256SUMS.txt` in `release/` so the source tree and the release tag always agree.
+Repository copy: place both `.bin` files and `SHA256SUMS.txt` in `release/` so the source tree and the release tag always agree.
 
 ## Producing a release
 
@@ -142,8 +175,10 @@ Compare against `SHA256SUMS.txt`. A mismatch means the download is corrupt or wa
 ## Checklist
 
 - [ ] Clean build of `cardputer-adv` succeeded
-- [ ] Artifact came from `.pio/build/cardputer-adv/firmware.bin` (app-only, not merged)
+- [ ] `PocketChat-Cardputer-ADV.bin` came from `.pio/build/cardputer-adv/firmware.bin` (app-only)
+- [ ] `PocketChat-Cardputer-ADV-merged.bin` was built by `scripts/merge-flash-image.sh` and starts with an ESP32-S3 bootloader — **this is the file M5Burner gets**
 - [ ] `scripts/verify-release.sh` reports ESP32-S3 with valid checksum and validation hash
+- [ ] **Flashed on a real device from a blank state**, i.e. the merged image at `0x0`, before any catalogue submission
 - [ ] `SHA256SUMS.txt` regenerated and committed
 - [ ] Size and SHA-256 recorded in `CHANGELOG.md`
 - [ ] Physical tests completed and noted

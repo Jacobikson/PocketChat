@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6.0-beta.3 — an image M5Burner can actually boot
+
+**This release exists because of an M5Stack review comment on the 2.5.0 catalogue submission: *"the firmware you uploaded failed to boot the device."* They were right, and the cause was ours.**
+
+The release published an **app-only** image — the application, built to be written at `0x10000` over a bootloader that is already on the device. M5Launcher works that way, so it was tested that way. M5Burner does not: it writes **one file at `0x0`**. Give it an application and the bootloader and partition table are never written, the ROM finds nothing to jump to, and the screen stays black. The firmware was fine; the packaging was wrong.
+
+- **A second, merged image is now published**: `PocketChat-Cardputer-ADV-merged.bin` — bootloader at `0x0`, partition table at `0x8000`, OTA selector at `0xe000`, application at `0x10000`, gaps `0xFF`. This is the file for M5Burner and the M5Stack catalogue, flashed at `0x0`.
+- **The app-only image keeps its meaning**: `PocketChat-Cardputer-ADV.bin` stays the M5Launcher / `esptool @ 0x10000` file. Both are attached to every release from now on, and `SHA256SUMS.txt` lists both.
+- **`scripts/merge-flash-image.sh`** builds the merged image and refuses to emit one that does not start with a real ESP32-S3 bootloader, does not contain a partition table at `0x8000`, or whose bytes at `0x10000` differ from the application that went in.
+- **CI fails the pull request** if the merge breaks (`build.yml`), commits both images (`refresh-release.yml`), and refuses to attach a release whose merged image is unbootable (`attach-release-assets.yml`). The published 2.5.0 image would fail all three checks.
+- **The documentation had the rule backwards.** `docs/PUBLISHING.md` said both installers take an application image and forbade merged ones. It now states which installer wants which file, with the offsets, and the release checklist requires flashing the merged image from a blank device before any catalogue submission.
+
+No application code changed in this release beyond the version string. Nothing else was re-verified, and the beta.2 notes about glyphs and the interface still describe what is in the image.
+
 ## 2.6.0-beta.2 — Polish letters and a redesigned interface
 
 - **Polish (and German, Spanish, French) letters now render.** The panel font has no glyphs above U+007E, so every accented character used to arrive as a box or a `?`. `src/glyphs.h` now carries 53 composed glyphs — `ĄąĆćĘęŁłŃńÓóŚśŹźŻż`, `ÄäÖöÜüß`, `ÁáÉéÍíÚúÑñÀàÈèÙùÂâÊêÎîÔôÛûÇç` — drawn by `drawAccentedGlyph()`: the base letter from the panel font plus its mark, positioned for the five-column cell. The mark is drawn in the colour of the surrounding text, which is what makes them legible on the light theme instead of a colour of their own.
