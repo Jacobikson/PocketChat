@@ -82,6 +82,15 @@ jobs:
             exit 1
           fi
           echo "firmware embeds version $VERSION"
+          # The version string alone is not enough. 2.6.0-beta.3 shipped with
+          # notes about the keyboard fallback while its image predated that code:
+          # the version was inside, the fix was not. The boot-log line is the
+          # witness that the fix itself reached the binary.
+          if ! grep -qF "[PocketChat] keyboard=" .pio/build/cardputer-adv/firmware.bin; then
+            echo "::error title=Stale build::firmware.bin has no '[PocketChat] keyboard=' boot line; the keyboard-driver fallback is not in this build"
+            exit 1
+          fi
+          echo "firmware contains the keyboard-driver boot line"
 
       - name: Refresh release/ from the build
         run: bash scripts/sync-release.sh
@@ -89,8 +98,11 @@ jobs:
       - name: Build the merged flash image for M5Burner
         run: |
           # M5Burner writes one file at 0x0 and the app-only image has no
-          # bootloader in it. Publishing only that is what made the M5Stack
-          # catalogue build of 2.5.0 fail to boot, so both are published now.
+          # bootloader in it, so a single-file submission cannot boot from
+          # there. Both images are published for that reason. It is *not* the
+          # explanation for M5Stack's report on 2.5.0 - that build ran on an
+          # Adv and not on a classic Cardputer, which is a keyboard-driver
+          # question (see docs/PUBLISHING.md and the beta.4 notes).
           ESPTOOL="python -m esptool" bash scripts/merge-flash-image.sh
           stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV-merged.bin
           # The checksum file is written next to the build output above, which is

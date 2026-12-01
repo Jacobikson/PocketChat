@@ -4,7 +4,7 @@
 
 ## Why beta.4 and not beta.3
 
-`2.6.0-beta.3` was published with notes describing the keyboard fallback below, but its images were built **before** that code existed — the check reported here lives in `[PocketChat] keyboard=` and beta.3's binary does not contain that string. beta.4 is the same release with the fix actually inside it. If you installed beta.3, move to beta.4.
+`2.6.0-beta.3` was published with notes describing the keyboard fallback below, but its images were built **before** that code existed — the check reported here lives in `[PocketChat] keyboard=` and beta.3's binary does not contain that string. beta.4 is the same release with the fix actually inside it. If you installed beta.3, move to beta.4. The publish workflows now reject an image without that boot line, so this cannot repeat quietly.
 
 ## Correction to the previous notes
 

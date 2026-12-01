@@ -69,6 +69,15 @@ that does not start with a real ESP32-S3 bootloader, has no partition table at
 `build.yml` runs it on every pull request, so an unbootable image fails there
 rather than in a catalogue review.
 
+### Guarding against an image that does not contain its own fix
+
+`2.6.0-beta.3` was published with release notes describing the keyboard-driver
+fallback while its images had been built before that code existed. The version
+string was in the binary, so a version check would not have caught it. Both
+`refresh-release.yml` and `attach-release-assets.yml` now also require the boot
+line `[PocketChat] keyboard=` to be present in the image they are about to
+publish, so a build that predates the fix fails the workflow instead of a user.
+
 ### Flashing by hand
 
 ```bash
