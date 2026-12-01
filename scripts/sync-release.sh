@@ -16,7 +16,13 @@ DEST=release/PocketChat-Cardputer-ADV.bin
 
 mkdir -p release
 cp "$SRC" "$DEST"
-( cd release && sha256sum "$(basename "$DEST")" > SHA256SUMS.txt )
+
+# Both images are published, so both are checksummed: the app-only one for
+# M5Launcher, and the merged one that scripts/merge-flash-image.sh produces for
+# M5Burner. Listing the merged file before it exists would be a lie, so it is
+# added only when present.
+MERGED=release/PocketChat-Cardputer-ADV-merged.bin
+( cd release && { sha256sum "$(basename "$DEST")"; [ -f "$(basename "$MERGED")" ] && sha256sum "$(basename "$MERGED")"; } > SHA256SUMS.txt )
 
 echo "Copied build output to $DEST"
 cat release/SHA256SUMS.txt

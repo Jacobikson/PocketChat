@@ -90,6 +90,18 @@ Uwagi:
 - Po 60 sekundach bezczynności podświetlenie gaśnie.
 - Dowolny klawisz wybudza ekran; nie kończy to sesji ani nie przerywa transferu.
 
+
+## Który plik wgrać
+
+| Instalator | Plik | Adres |
+| --- | --- | --- |
+| **M5Burner** / katalog M5Stack | `PocketChat-Cardputer-ADV-merged.bin` | `0x0` |
+| **M5Launcher** (na urządzeniu) | `PocketChat-Cardputer-ADV.bin` | `0x10000` |
+
+M5Burner zapisuje **jeden** plik pod `0x0`. Obraz app-only nie ma w sobie bootloadera ani tablicy partycji — wgrany pod `0x0` kończy się czarnym ekranem, bo procesor nie ma czego uruchomić. Dlatego do M5Burner i do katalogu M5Stack idzie plik `-merged.bin`, a `PocketChat-Cardputer-ADV.bin` zostaje dla M5Launchera i dla `esptool` pod `0x10000`.
+
+Jeśli urządzenie już nie wstaje po wgraniu app-only pod `0x0`: wgraj obraz scalony pod `0x0` (albo dowolny działający firmware tą samą metodą) — to przywraca bootloader. Ustawienia w NVS zostaną wyczyszczone; dane na karcie SD nie.
+
 ## Rozwiązywanie problemów
 
 | Objaw | Sprawdź |
@@ -103,6 +115,6 @@ Uwagi:
 
 ## Zgłaszanie problemów
 
-**Wersja 2.6.0-beta.2 jest betą.** Zawiera LoRa, która nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami — nikt nie widział, jak radio startuje na prawdziwej nakładce — oraz nowy interfejs i polskie znaki, których nie sprawdzono na panelu. Dlatego wydanie ma znaczek `BETA` na ekranie O programie i numer z przyrostkiem. Co jest sprawdzone, a co nie, i co zrobić, żeby beta stała się stabilna: [BETA.md](BETA.md) (po angielsku).
+**Wersja 2.6.0-beta.3 jest betą.** Zawiera LoRa, która nie przeniosła jeszcze żadnej ramki między dwoma urządzeniami — nikt nie widział, jak radio startuje na prawdziwej nakładce — oraz nowy interfejs i polskie znaki, których nie sprawdzono na panelu. Dlatego wydanie ma znaczek `BETA` na ekranie O programie i numer z przyrostkiem. Co jest sprawdzone, a co nie, i co zrobić, żeby beta stała się stabilna: [BETA.md](BETA.md) (po angielsku).
 
 Zgłoszenia z bety idą do **Discussions** (zakładka w repozytorium, przypięty wątek o becie). Issue też jest w porządku, jeśli to wyraźny błąd. Do zgłoszenia dołącz: wersję firmware, język, układ klawiatury, tryb połączenia, kroki do powtórzenia, a w trybie LoRa **log z portu szeregowego** (`[PocketChat]` i `[LoRa]`, monitor 115200) — bez niego nie da się ustalić, czy radio w ogóle wystartowało. Nie publikuj haseł Wi-Fi, kodów zaproszeń ani danych osobowych — szczegóły w [SECURITY.md](../SECURITY.md).

@@ -44,11 +44,18 @@ jobs:
         run: |
           set -euo pipefail
           test -s release/PocketChat-Cardputer-ADV.bin
+          test -s release/PocketChat-Cardputer-ADV-merged.bin
           test -s release/SHA256SUMS.txt
           # The checksum file must describe the binary being shipped, or the
           # release publishes a hash nobody can reproduce.
           ( cd release && sha256sum -c SHA256SUMS.txt )
-          stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV.bin
+          stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV.bin release/PocketChat-Cardputer-ADV-merged.bin
+          # M5Burner flashes one file at 0x0. If what it is given is only the
+          # application, the device has no bootloader and does not start — which
+          # is exactly how the 2.5.0 catalogue submission failed.
+          python -m esptool --chip esp32s3 image-info release/PocketChat-Cardputer-ADV-merged.bin > merged_info.txt 2>&1 || true
+          grep -q "Chip ID: 9 (ESP32-S3)" merged_info.txt \
+            || { echo "::error title=Bad merged image::release/PocketChat-Cardputer-ADV-merged.bin does not start with an ESP32-S3 bootloader"; exit 1; }
           # A release asset that does not carry the tag's version is the failure
           # this repository has already suffered once.
           VERSION=$(sed -n 's/.*POCKETCHAT_VERSION = "\([^"]*\)".*/\1/p' src/main.cpp)
@@ -69,6 +76,7 @@ jobs:
           if [ "$CLOBBER" = "true" ]; then args+=(--clobber); fi
           gh release upload "$TAG" \
             release/PocketChat-Cardputer-ADV.bin \
+            release/PocketChat-Cardputer-ADV-merged.bin \
             release/SHA256SUMS.txt \
             "${args[@]}"
 
@@ -81,7 +89,7 @@ jobs:
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
             -q '.assets[] | "\(.name) \(.size) bytes"'
           COUNT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets | length')
-          if [ "$COUNT" -lt 2 ]; then
-            echo "::error title=Assets missing::$COUNT asset(s) attached; expected 2."
+          if [ "$COUNT" -lt 3 ]; then
+            echo "::error title=Assets missing::$COUNT asset(s) attached; expected 3 (app-only, merged, checksums)."
             exit 1
           fi

@@ -25,6 +25,14 @@ fi
 OLD=$(git rev-parse --short HEAD)
 SIZE=$(stat -c %s release/PocketChat-Cardputer-ADV.bin)
 HASH=$(cut -d' ' -f1 release/SHA256SUMS.txt)
+MERGED=release/PocketChat-Cardputer-ADV-merged.bin
+if [ -f "$MERGED" ]; then
+  MSIZE=$(stat -c %s "$MERGED")
+  MHASH=$(sha256sum "$MERGED" | cut -d' ' -f1)
+else
+  echo "FAIL: $MERGED is missing. M5Burner needs the merged image; run scripts/merge-flash-image.sh." >&2
+  exit 1
+fi
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -32,11 +40,13 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 {
   printf 'Refresh app-only release image from %s\n\n' "$OLD"
   printf 'Built from %s by the refresh-release workflow.\n' "$OLD"
-  printf 'Size: %s bytes\n' "$SIZE"
-  printf 'SHA-256: %s\n' "$HASH"
+  printf 'app-only: %s bytes  %s\n' "$SIZE" "$HASH"
+  printf 'merged (M5Burner): %s bytes  %s\n' "$MSIZE" "$MHASH"
 } > commit-msg.txt
 
-git add release/PocketChat-Cardputer-ADV.bin release/SHA256SUMS.txt
+git add release/PocketChat-Cardputer-ADV.bin \
+        release/PocketChat-Cardputer-ADV-merged.bin \
+        release/SHA256SUMS.txt
 git commit -F commit-msg.txt
 rm -f commit-msg.txt
 
@@ -48,8 +58,10 @@ BODY=$(mktemp)
 {
   printf 'Automated refresh of `release/` from sources at `%s`.\n\n' "$OLD"
   printf '| Field | Value |\n| --- | --- |\n'
-  printf '| Size | %s bytes |\n' "$SIZE"
-  printf '| SHA-256 | `%s` |\n\n' "$HASH"
+  printf '| App-only size (M5Launcher) | %s bytes |\n' "$SIZE"
+  printf '| App-only SHA-256 | `%s` |\n' "$HASH"
+  printf '| Merged size (M5Burner, flash at 0x0) | %s bytes |\n' "$MSIZE"
+  printf '| Merged SHA-256 | `%s` |\n\n' "$MHASH"
   printf 'The image was built and validated by the workflow before it was committed.\n'
   printf 'Merge once the build check on this branch is green.\n'
 } > "$BODY"

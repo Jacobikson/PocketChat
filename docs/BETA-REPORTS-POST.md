@@ -2,7 +2,12 @@
 
 This is the thread for **`2.6.0-beta.2`** — accented letters that actually render, a redrawn interface, and the LoRa transport from beta.1.
 
-**Download:** [v2.6.0-beta.2](https://github.com/Jacobikson/PocketChat/releases/tag/v2.6.0-beta.2) — app-only image, `PocketChat-Cardputer-ADV.bin`, 1,126,512 bytes, SHA-256 `b78b03d5ec6a06bb8f844f4bfb9e4354724df2260c3ea1782cc35a5810d44445`. It shows `v2.6.0-beta.2 / BETA` on the About screen; if yours does not, you are running a different file.
+**Download:** [v2.6.0-beta.3](https://github.com/Jacobikson/PocketChat/releases/tag/v2.6.0-beta.3). Two files, and which one you want depends on how you install:
+
+- **M5Burner / M5Stack catalogue:** `PocketChat-Cardputer-ADV-merged.bin`, flashed at `0x0`.
+- **M5Launcher / esptool:** `PocketChat-Cardputer-ADV.bin`, at `0x10000`.
+
+Whichever you use, the About screen must say `v2.6.0-beta.3 / BETA`; if it does not, you are running a different file. Sizes and hashes are in `SHA256SUMS.txt` on the release.
 
 **What beta.2 asks of you first:** Polish, German, Spanish and French letters — type them with **Fn** + the letter and look at them. Do the accents sit on the letter, is the mark the same colour as the text, does anything overlap the next character? And does the new layout hold up: values aligned right, nothing running off the screen, the footer telling you the right keys? Those are checked by host tests and by rendering the firmware's own draw functions, but the panel is the judge.
 

@@ -86,6 +86,14 @@ jobs:
       - name: Refresh release/ from the build
         run: bash scripts/sync-release.sh
 
+      - name: Build the merged flash image for M5Burner
+        run: |
+          # M5Burner writes one file at 0x0 and the app-only image has no
+          # bootloader in it. Publishing only that is what made the M5Stack
+          # catalogue build of 2.5.0 fail to boot, so both are published now.
+          ESPTOOL="python -m esptool" bash scripts/merge-flash-image.sh
+          stat -c '%n %s bytes' release/PocketChat-Cardputer-ADV-merged.bin
+
       - name: Show result
         run: |
           echo "Generated artifact:"

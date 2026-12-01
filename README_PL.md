@@ -24,6 +24,17 @@ PocketChat to samodzielny czat peer-to-peer dla **M5Stack Cardputer** — zarów
 
 Czat (angielski, polski i motyw Daylight), ustawienia, sieć i O programie. To **rendery układu** — kompilują własne funkcje rysujące firmware'u na zaślepkach hosta i zapisują bufor ekranu do PNG. Te same współrzędne, czcionka i paleta co na urządzeniu, ale nie zdjęcie panelu. Pliki odtwarza `tools/render_firmware.sh`; prawdziwy panel ma 240×135.
 
+### Który plik wgrać
+
+Publikowane są dwa obrazy, bo instalatory są różne:
+
+| Instalator | Plik | Adres |
+| --- | --- | --- |
+| **M5Burner** / katalog M5Stack | `PocketChat-Cardputer-ADV-merged.bin` | `0x0` |
+| **M5Launcher** / `esptool` | `PocketChat-Cardputer-ADV.bin` | `0x10000` |
+
+M5Burner zapisuje jeden plik pod `0x0`, więc potrzebuje obrazu scalonego — takiego, który zawiera bootloader. Wgranie obrazu app-only pod `0x0` zostawia urządzenie bez bootloadera i nie wstanie. Tak właśnie nie udała się publikacja 2.5.0 w katalogu; naprawione w `2.6.0-beta.3`.
+
 ## Sprzęt i transfer
 
 - Opcjonalny moduł LoRa: Cap LoRa-1262 (SX1262). Wykorzystuje te same piny SPI co gniazdo microSD (SCK/MOSI/MISO 40/14/39), ale ma własny CS na G5; karta SD zachowuje G12, więc oba urządzenia dzielą jedną magistralę. **W trybie LoRa transfer plików jest zablokowany** — ten tryb nie przeniesie pliku, a jasna odmowa jest lepsza niż transfer, który nigdy się nie kończy.
